@@ -3,7 +3,9 @@
 #include "helpers/common.h"
 #include "helpers/maths.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodSound::_bind_methods() {
     ClassDB::bind_method(D_METHOD("is_valid"), &FmodSound::is_valid);

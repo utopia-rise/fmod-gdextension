@@ -5,7 +5,12 @@
 #include "file_callbacks.h"
 
 #include <cstring>
+
+#ifdef GDEXTENSION
 #include <variant/packed_byte_array.hpp>
+#else
+#include "core/variant/variant.h"
+#endif
 
 namespace Callbacks {
     GodotFileRunner* GodotFileRunner::get_singleton() {

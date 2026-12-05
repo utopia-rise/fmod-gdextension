@@ -3,8 +3,13 @@
 
 #include <fmod_common.h>
 
+#ifdef GDEXTENSION
 #include <classes/file_access.hpp>
 #include <classes/ref.hpp>
+#else
+#include "core/io/file_access.h"
+#include "core/object/ref_counted.h"
+#endif
 
 // FMOD reads files through Godot's FileAccess, so banks load from res:// and from exported packs alike. Opening and
 // closing are shared; reading is synchronous on the web (file_callbacks_sync) and asynchronous elsewhere

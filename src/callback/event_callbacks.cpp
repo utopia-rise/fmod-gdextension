@@ -4,8 +4,13 @@
 #include <callback/event_callbacks.h>
 #include <studio/fmod_event.h>
 
+#ifdef GDEXTENSION
 #include <variant/callable.hpp>
 #include <variant/dictionary.hpp>
+#else
+#include "core/variant/callable.h"
+#include "core/variant/dictionary.h"
+#endif
 
 namespace Callbacks {
 

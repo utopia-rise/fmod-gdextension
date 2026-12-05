@@ -1,9 +1,11 @@
 """Downloads the FMOD Studio API of one platform and installs it into libs/<sdk platform>/, where SConstruct reads it.
 
-Usage: python get_fmod.py <FMOD account> <FMOD password> <windows|linux|macos|ios|android|web> <version, e.g. 20400>
+Usage: python get_fmod.py <FMOD account> <windows|linux|macos|ios|android|web> <version, e.g. 20400>
 
 Unpacking needs 7-Zip for the Windows installer and macOS (hdiutil) for the macOS and iOS disk images.
 """
+
+import getpass
 import re
 import shutil
 import subprocess
@@ -83,11 +85,13 @@ def installed_version(sdk_dir: Path) -> str:
 
 
 def main() -> None:
-    if len(sys.argv) != 5 or sys.argv[3] not in PLATFORMS:
+    if len(sys.argv) != 4 or sys.argv[2] not in PLATFORMS:
         sys.exit(__doc__)
-    user, password, platform, version = sys.argv[1:]
+    user, platform, version = sys.argv[1:]
     sdk_dir = LIBS_DIR / PLATFORMS[platform][3]
     LIBS_DIR.mkdir(exist_ok=True)
+
+    password = getpass.getpass("FMod Account Password: ")
 
     with tempfile.TemporaryDirectory(dir=LIBS_DIR) as temp:
         work_dir = Path(temp)

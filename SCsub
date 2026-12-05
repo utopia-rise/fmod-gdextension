@@ -1,0 +1,229 @@
+#!/usr/bin/env python
+
+import os
+
+try:
+    from misc.utility.scons_hints import *
+except Exception:
+    pass
+
+from SCons.Script import ARGUMENTS
+
+Import("env")
+
+
+# SCsub runs from the module directory. Resolve the SDK path from here so the
+# paths also work when Godot is built from a different working directory.
+module_path = Dir(".").srcnode().abspath
+fmod_lib_dir = ARGUMENTS.get("fmod_lib_dir", "libs")
+if not os.path.isabs(fmod_lib_dir):
+    fmod_lib_dir = os.path.join(module_path, fmod_lib_dir)
+
+platform = env["platform"]
+arch = env["arch"]
+target = env["target"]
+
+# Keep the FMOD debug-library naming used by the original SConstruct.
+lfix = "L" if target in ("editor", "template_debug") else ""
+
+# Compile this module with its own include paths and flags. Do not leak these
+# settings into the rest of the Godot build.
+fmod_env = env.Clone()
+
+fmod_include_dirs = []
+link_dirs = []
+link_libraries = []
+
+
+# Source/include paths are relative to this module.
+fmod_env.Append(CPPPATH=[os.path.join(module_path, "src")])
+
+fmod_env.add_source_files(env.modules_sources, "*.cpp")
+for source_pattern in [
+    "src/*.cpp",
+    "src/callback/*.cpp",
+    "src/core/*.cpp",
+    "src/data/*.cpp",
+    "src/tools/*.cpp",
+    "src/helpers/*.cpp",
+    "src/nodes/*.cpp",
+    "src/resources/*.cpp",
+    "src/studio/*.cpp",
+    "src/plugins/*.cpp",
+]:
+    fmod_env.add_source_files(env.modules_sources, source_pattern)
+
+
+if platform == "macos":
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "osx", "core", "inc"),
+        os.path.join(fmod_lib_dir, "osx", "studio", "inc"),
+    ]
+    link_dirs = [
+        os.path.join(fmod_lib_dir, "osx", "core", "lib"),
+        os.path.join(fmod_lib_dir, "osx", "studio", "lib"),
+    ]
+    link_libraries = ["fmod{}".format(lfix), "fmodstudio{}".format(lfix)]
+
+    # The final Godot executable must be able to find the FMOD dylibs at
+    # runtime. This expects them to be deployed beside the executable.
+    env.Append(
+        LINKFLAGS=[
+            "-framework",
+            "Cocoa",
+            "-Wl,-rpath,@loader_path",
+        ]
+    )
+
+
+elif platform in ("linuxbsd", "server"):
+    fmod_arch_dir = arch
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "linux", "core", "inc"),
+        os.path.join(fmod_lib_dir, "linux", "studio", "inc"),
+    ]
+    link_dirs = [
+        os.path.join(fmod_lib_dir, "linux", "core", "lib", fmod_arch_dir),
+        os.path.join(fmod_lib_dir, "linux", "studio", "lib", fmod_arch_dir),
+    ]
+    link_libraries = ["fmod{}".format(lfix), "fmodstudio{}".format(lfix)]
+
+    fmod_env.Append(CCFLAGS=["-fPIC", "-Wwrite-strings"])
+
+    # Runtime lookup expects the FMOD shared libraries beside the Godot binary.
+    env.Append(RPATH=env.Literal("\\$$ORIGIN"))
+
+
+elif platform == "windows":
+    fmod_arch_map = {
+        "x86_64": "x64",
+        "arm64": "arm64",
+    }
+    if arch not in fmod_arch_map:
+        raise ValueError(
+            "FMOD does not provide a configured Windows library mapping for "
+            "architecture: {}".format(arch)
+        )
+    fmod_arch_dir = fmod_arch_map[arch]
+
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "windows", "core", "inc"),
+        os.path.join(fmod_lib_dir, "windows", "studio", "inc"),
+    ]
+    link_dirs = [
+        os.path.join(fmod_lib_dir, "windows", "core", "lib", fmod_arch_dir),
+        os.path.join(fmod_lib_dir, "windows", "studio", "lib", fmod_arch_dir),
+    ]
+    link_libraries = ["fmod{}_vc".format(lfix), "fmodstudio{}_vc".format(lfix)]
+
+    if target in ("editor", "template_debug"):
+        fmod_env.Append(CCFLAGS=["/FS", "/Zi"])
+
+
+elif platform == "ios":
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "ios", "core", "inc"),
+        os.path.join(fmod_lib_dir, "ios", "studio", "inc"),
+    ]
+    link_dirs = [
+        os.path.join(fmod_lib_dir, "ios", "core", "lib"),
+        os.path.join(fmod_lib_dir, "ios", "studio", "lib"),
+    ]
+
+    # FMOD ships separate device and simulator archives. The Studio archive
+    # is listed first because it depends on the Core archive.
+    ios_suffix = "_iphonesimulator" if env["ios_simulator"] else "_iphoneos"
+    link_libraries = [
+        "fmodstudio{}{}".format(lfix, ios_suffix),
+        "fmod{}{}".format(lfix, ios_suffix),
+    ]
+    env.Append(
+        LINKFLAGS=[
+            "-framework",
+            "AudioToolbox",
+            "-framework",
+            "AVFoundation",
+        ]
+    )
+
+
+elif platform == "android":
+    fmod_arch_map = {
+        "armv7": "armeabi-v7a",
+        "arm64": "arm64-v8a",
+        "x86": "x86",
+        "x86_64": "x86_64",
+    }
+    if arch not in fmod_arch_map:
+        raise ValueError(
+            "FMOD does not provide a configured Android library mapping for "
+            "architecture: {}".format(arch)
+        )
+    fmod_arch_dir = fmod_arch_map[arch]
+
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "android", "core", "inc"),
+        os.path.join(fmod_lib_dir, "android", "studio", "inc"),
+    ]
+    link_dirs = [
+        os.path.join(fmod_lib_dir, "android", "core", "lib", fmod_arch_dir),
+        os.path.join(fmod_lib_dir, "android", "studio", "lib", fmod_arch_dir),
+    ]
+    link_libraries = ["fmod{}".format(lfix), "fmodstudio{}".format(lfix)]
+
+
+elif platform == "web":
+    fmod_include_dirs = [
+        os.path.join(fmod_lib_dir, "web", "core", "inc"),
+        os.path.join(fmod_lib_dir, "web", "studio", "inc"),
+    ]
+
+    threads_option = env.get("threads", False)
+    if isinstance(threads_option, str):
+        threads_enabled = threads_option.strip().lower() in ("yes", "true", "1", "on")
+    else:
+        threads_enabled = bool(threads_option)
+
+    threading_dir = "pthreads" if threads_enabled else "single_threaded"
+    studio_archive = "fmodstudio{}{}.a".format("P" if threads_enabled else "", lfix)
+    web_archive = os.path.join(
+        fmod_lib_dir,
+        "web",
+        "studio",
+        "lib",
+        "browser",
+        threading_dir,
+        "c_cpp",
+        studio_archive,
+    )
+    if not os.path.isfile(web_archive):
+        raise FileNotFoundError(
+            "FMOD Web archive not found for this threading/target configuration: "
+            "{}".format(web_archive)
+        )
+
+    # The Studio archive already contains the Core library for Web builds.
+    env.Append(LINKFLAGS=[env.File(web_archive)])
+
+
+else:
+    raise ValueError("FMOD does not support Godot platform: {}".format(platform))
+
+
+# FMOD's libraries must be linked on the main environment so the final Godot
+# binary receives the dependencies. Include paths and compile flags stay on
+# fmod_env so they only affect this module's source files.
+fmod_env.Append(CPPPATH=fmod_include_dirs)
+if link_dirs:
+    env.Append(LIBPATH=link_dirs)
+if link_libraries:
+    env.Append(LIBS=link_libraries)
+
+
+# NOTE: Unlike the original GDExtension SConstruct, an engine-module SCsub
+# does not create a separate addon library/framework target. It also cannot
+# copy FMOD runtime binaries into an addon's platform/architecture folder.
+# For macOS/Linux/Windows/Android builds, package the corresponding FMOD
+# runtime libraries with the built Godot executable/export (for example,
+# beside the executable on desktop, and in the appropriate jniLibs/<ABI>
+# location for Android).

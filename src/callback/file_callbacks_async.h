@@ -7,8 +7,13 @@
 
 #include <condition_variable>
 #include <mutex>
-#include <templates/list.hpp>
 #include <thread>
+
+#ifdef GDEXTENSION
+#include <templates/list.hpp>
+#else
+#include "core/templates/list.h"
+#endif
 
 namespace Callbacks {
     class GodotFileRunner {

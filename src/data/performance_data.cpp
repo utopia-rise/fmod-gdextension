@@ -1,6 +1,8 @@
 #include "performance_data.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodPerformanceData::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_dsp"), &FmodPerformanceData::get_dsp);
