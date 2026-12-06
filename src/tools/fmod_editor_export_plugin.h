@@ -4,10 +4,19 @@
 #define GODOTFMOD_FMOD_EDITOR_EXPORT_PLUGIN_H
 
 #include <resources/fmod_plugins_settings.h>
+
+#ifdef GDEXTENSION
 #include <godot_cpp/classes/editor_export_platform.hpp>
 #include <classes/editor_export_plugin.hpp>
+#else
+#include "editor/export/editor_export_platform.h"
+#include "editor/export/editor_export_plugin.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodEditorExportPlugin : public EditorExportPlugin {
         GDCLASS(FmodEditorExportPlugin, EditorExportPlugin)
 
@@ -26,7 +35,10 @@ namespace godot {
     private:
         static PackedStringArray _get_libraries_to_export(const Ref<FmodPluginsSettings>& settings, const String& p_os_name, const String& p_extension, const String& p_arch = "");
     };
+
+#ifdef GDEXTENSION
 }
+#endif
 
 #endif// GODOTFMOD_FMOD_EDITOR_EXPORT_PLUGIN_H
 

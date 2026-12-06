@@ -8,9 +8,13 @@
 #include <helpers/files.h>
 #include <plugins/plugins_helper.h>
 
+#ifdef GDEXTENSION
 #include <classes/file_access.hpp>
 
 using namespace godot;
+#else
+#include "core/io/file_access.h"
+#endif
 
 constexpr const char* FMOD_FILE_EXTENSIONS[4] {".bank", ".ogg", ".mp3", ".wav"};
 constexpr const char* ANDROID_BUILD_DIRS[2] = { "res://android/build", "res:///android/build" };

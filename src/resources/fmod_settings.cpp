@@ -2,10 +2,15 @@
 
 #include <constants.h>
 
+#ifdef GDEXTENSION
 #include <classes/os.hpp>
 #include <classes/project_settings.hpp>
 
 using namespace godot;
+#else
+#include "core/os/os.h"
+#include "core/config/project_settings.h"
+#endif
 
 Ref<FmodSettings> FmodSettings::cached_project_settings;
 

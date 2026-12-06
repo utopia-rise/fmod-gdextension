@@ -1,6 +1,8 @@
 #include "fmod_listener_2d.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodListener2D::_bind_methods() {
     FmodListener<FmodListener2D, Node2D>::_bind_methods();

@@ -3,14 +3,23 @@
 #include <callback/audio_callbacks.h>
 #include <fmod_server.h>
 
+#include <limits>
+
+#ifdef GDEXTENSION
 #include <classes/audio_stream_player.hpp>
 #include <classes/display_server.hpp>
 #include <classes/engine.hpp>
 #include <classes/os.hpp>
 #include <classes/performance.hpp>
-#include <limits>
 
 using namespace godot;
+#else
+#include "scene/audio/audio_stream_player.h"
+#include "servers/display/display_server.h"
+#include "core/config/engine.h"
+#include "core/os/os.h"
+#include "main/performance.h"
+#endif
 
 static const char* const PERFORMANCE_MONITORS[][2] = {
     {"FMOD [Core]/Cpu DSP", "dsp"},

@@ -1,12 +1,22 @@
 #ifndef GODOTFMOD_PLUGINS_HELPER_H
 #define GODOTFMOD_PLUGINS_HELPER_H
 
-#include <variant/string.hpp>
 #include <resources/fmod_plugins_settings.h>
+
+#ifdef GDEXTENSION
+#include <variant/string.hpp>
 #include <classes/engine.hpp>
 #include <classes/os.hpp>
+#else
+#include "core/string/ustring.h"
+#include "core/config/engine.h"
+#include "core/os/os.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     static String get_fmod_plugins_base_path(const Ref<FmodPluginsSettings>& p_settings) {
 #ifdef TOOLS_ENABLED
         return p_settings->get_plugins_base_path();
@@ -72,6 +82,9 @@ namespace godot {
 
         return result;
     }
-}
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif //GODOTFMOD_PLUGINS_HELPER_H

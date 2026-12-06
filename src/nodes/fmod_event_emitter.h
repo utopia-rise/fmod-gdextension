@@ -1,15 +1,22 @@
 #ifndef GODOTFMOD_FMOD_EVENT_EMITTER_H
 #define GODOTFMOD_FMOD_EVENT_EMITTER_H
 
-#include "classes/object.hpp"
 
 #include <constants.h>
 #include <fmod_server.h>
 #include <fmod_string_names.h>
 
+#ifdef GDEXTENSION
 #include <classes/engine.hpp>
 #include <classes/project_settings.hpp>
 #include <variant/utility_functions.hpp>
+#include "classes/object.hpp"
+#else
+#include "core/config/engine.h"
+#include "core/config/project_settings.h"
+#include "core/variant/variant_utility.h"
+#include "core/object/object.h"
+#endif
 
 static constexpr const char* BEAT_SIGNAL_STRING = "timeline_beat";
 static constexpr const char* MARKER_SIGNAL_STRING = "timeline_marker";
@@ -18,7 +25,9 @@ static constexpr const char* STARTED_SIGNAL_STRING = "started";
 static constexpr const char* RESTARTED_SIGNAL_STRING = "restarted";
 static constexpr const char* STOPPED_SIGNAL_STRING = "stopped";
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     template<class Derived, class NodeType>
     class FmodEventEmitter : public NodeType {
@@ -758,7 +767,11 @@ namespace godot {
             if (desc.is_null()) { return false; }
             const float default_value = desc->get_default_value();
             if (parameter->labels.is_empty()) {
+                #ifdef GDEXTENSION
                 r_property = UtilityFunctions::type_convert(default_value, parameter->variant_type);
+                #else
+                r_property = VariantUtilityFunctions::type_convert(default_value, parameter->variant_type);
+                #endif
                 return true;
             }
             const int label_index = static_cast<int>(default_value);
@@ -929,5 +942,9 @@ namespace godot {
         ADD_SIGNAL(MethodInfo(RESTARTED_SIGNAL_STRING));
         ADD_SIGNAL(MethodInfo(STOPPED_SIGNAL_STRING));
     }
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
+
 #endif// GODOTFMOD_FMOD_EVENT_EMITTER_H

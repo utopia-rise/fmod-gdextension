@@ -1,12 +1,19 @@
 #ifndef GODOTFMOD_FMOD_BUS_H
 #define GODOTFMOD_FMOD_BUS_H
 
-#include "classes/ref_counted.hpp"
 #include "fmod_event.h"
 #include "fmod_studio.hpp"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
+#include "classes/ref_counted.hpp"
+#else
+#include "core/object/ref_counted.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
     class FmodBus : public RefCounted {
         FMODCLASSWITHPATH(FmodBus, RefCounted, FMOD::Studio::Bus);
 
@@ -25,5 +32,9 @@ namespace godot {
         protected:
             static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
+
 #endif// GODOTFMOD_FMOD_BUS_H

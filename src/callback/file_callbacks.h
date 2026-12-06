@@ -16,7 +16,11 @@
 // (file_callbacks_async).
 namespace Callbacks {
     struct GodotFileHandle {
+        #ifdef GDEXTENSION
         godot::Ref<godot::FileAccess> file;
+        #else
+        Ref<FileAccess> file;
+        #endif
     };
 
     FMOD_RESULT F_CALL godotFileOpen(const char* name, unsigned int* filesize, void** handle, void* userdata);

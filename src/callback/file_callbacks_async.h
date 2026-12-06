@@ -38,7 +38,11 @@ namespace Callbacks {
 
         bool stop = false;
         FMOD_ASYNCREADINFO* current_request = nullptr;
+        #ifdef GDEXTENSION
         godot::List<FMOD_ASYNCREADINFO*> requests = godot::List<FMOD_ASYNCREADINFO*>();
+        #else
+        List<FMOD_ASYNCREADINFO*> requests = List<FMOD_ASYNCREADINFO*>();
+        #endif
 
         GodotFileRunner() = default;
         GodotFileRunner(const GodotFileRunner&) = delete;

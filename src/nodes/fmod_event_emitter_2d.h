@@ -4,9 +4,16 @@
 #include "fmod_event_emitter.h"
 #include "studio/fmod_event.h"
 
+#ifdef GDEXTENSION
 #include <classes/node2d.hpp>
+#else
+#include "scene/2d/node_2d.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodEventEmitter2D : public FmodEventEmitter<FmodEventEmitter2D, Node2D>  {
         friend class FmodEventEmitter<FmodEventEmitter2D, Node2D>;
         GDCLASS(FmodEventEmitter2D, Node2D)
@@ -27,6 +34,9 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
-}// namespace godot
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// FMOD_EVENT_EMITTER_2D_GODOT_FMOD_H

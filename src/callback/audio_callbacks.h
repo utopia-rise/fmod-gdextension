@@ -7,44 +7,63 @@
 #include <classes/audio_frame.hpp>
 #include <classes/audio_stream.hpp>
 #include <classes/audio_stream_playback_resampled.hpp>
-
-using namespace godot;
-
 #else
 #include "servers/audio/audio_frame.h"
 #include "scene/resources/audio/audio_stream.h"
 #endif
 
-class FmodAudioStreamPlayback : public AudioStreamPlaybackResampled {
-    GDCLASS(FmodAudioStreamPlayback, AudioStreamPlaybackResampled)
+#ifdef GDEXTENSION
+namespace godot {
+#endif
 
-    bool playing = false;
+    class FmodAudioStreamPlayback : public AudioStreamPlaybackResampled {
+        GDCLASS(FmodAudioStreamPlayback, AudioStreamPlaybackResampled)
 
-public:
-    void _start(double p_from_pos) override;
-    void _stop() override;
-    bool _is_playing() const override;
-    double _get_playback_position() const override;
-    int32_t _mix_resampled(AudioFrame* p_dst_buffer, int32_t p_frame_count) override;
-    float _get_stream_sampling_rate() const override;
+        bool playing = false;
 
-protected:
-    static void _bind_methods();
-};
+    public:
+        #ifdef GDEXTENSION
+        void _start(double p_from_pos) override;
+        void _stop() override;
+        bool _is_playing() const override;
+        double _get_playback_position() const override;
+        int32_t _mix_resampled(AudioFrame* p_dst_buffer, int32_t p_frame_count) override;
+        float _get_stream_sampling_rate() const override;
+        #else
+        void _start(double p_from_pos);
+        void _stop();
+        bool _is_playing() const;
+        double _get_playback_position() const;
+        int _mix_resampled(GDExtensionPtr<AudioFrame> p_dst_buffer, int p_frame_count);
+        float _get_stream_sampling_rate() const;
+        #endif
 
-// Plays FMOD's output on a Godot bus, internal to FmodRuntime's player. FmodServer::init makes get_fmod_output()
-// FMOD's output, which this stream then reads.
-class FmodAudioStream : public AudioStream {
-    GDCLASS(FmodAudioStream, AudioStream)
+    protected:
+        static void _bind_methods();
+    };
 
-public:
-    static FMOD_OUTPUT_DESCRIPTION* get_fmod_output(bool p_on_demand);
+    // Plays FMOD's output on a Godot bus, internal to FmodRuntime's player. FmodServer::init makes get_fmod_output()
+    // FMOD's output, which this stream then reads.
+    class FmodAudioStream : public AudioStream {
+        GDCLASS(FmodAudioStream, AudioStream)
 
-    Ref<AudioStreamPlayback> _instantiate_playback() const override;
-    String _get_stream_name() const override;
+    public:
+        static FMOD_OUTPUT_DESCRIPTION* get_fmod_output(bool p_on_demand);
 
-protected:
-    static void _bind_methods();
-};
+        #ifdef GDEXTENSION
+        Ref<AudioStreamPlayback> _instantiate_playback() const override;
+        String _get_stream_name() const override;
+        #else
+        Ref<AudioStreamPlayback> _instantiate_playback() const;
+        String _get_stream_name() const;
+        #endif
+
+    protected:
+        static void _bind_methods();
+    };
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif // GODOTFMOD_AUDIO_CALLBACKS_H

@@ -2,12 +2,23 @@
 #define GODOTFMOD_MATHS_H
 
 #include "fmod_common.h"
+
+#ifdef GDEXTENSION
 #include "variant/transform2d.hpp"
 #include "variant/transform3d.hpp"
 #include "variant/vector2.hpp"
 #include "variant/vector3.hpp"
 
+#else
+#include "core/math/transform_2d.h"
+#include "core/math/transform_3d.h"
+#include "core/math/vector2.h"
+#include "core/math/vector3.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     /*
      * Every conversion between Godot's positions and velocities and FMOD's, in one place. FMOD works in meters:
@@ -91,6 +102,8 @@ namespace godot {
         }
     };
 
-}// namespace godot
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_MATHS_H

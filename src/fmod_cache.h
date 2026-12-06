@@ -6,9 +6,17 @@
 #include "studio/fmod_bus.h"
 #include "studio/fmod_event_description.h"
 #include "studio/fmod_vca.h"
-#include "templates/hash_map.hpp"
 
+#ifdef GDEXTENSION
+#include "templates/hash_map.hpp"
+#else
+#include "core/templates/hash_map.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodServer;
 
     struct FmodGuidHashMapHasher {
@@ -88,6 +96,9 @@ namespace godot {
         FMOD_GUID get_event_guid(const String& event_path);
         String get_event_path(const FMOD_GUID& guid);
     };
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_CACHE_H

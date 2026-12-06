@@ -2,7 +2,9 @@
 
 #include <helpers/common.h>
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 const String& FmodParameterDescription::get_name() const {
     return _name;

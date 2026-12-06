@@ -4,7 +4,9 @@
 #include "fmod_parameter_description.h"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 constexpr const uint32_t PARAMETER_LABEL_BUFFER_SIZE {256};
 
@@ -59,7 +61,11 @@ Array FmodEventDescription::get_instance_list() {
 
         if (ERROR_CHECK_WITH_REASON(_wrapped->getInstanceList(instances.ptrw(), size, &size), vformat("Cannot get instances list for event %s with guid %s", get_path(), get_guid_as_string()))) {
             for (int i = 0; i < size; ++i) {
+                #ifdef GDEXTENSION
                 godot::FmodEvent* event_instance;
+                #else
+                FmodEvent* event_instance;
+                #endif
                 instances[i]->getUserData((void**) &event_instance);
                 array.append(Ref(event_instance));
             }

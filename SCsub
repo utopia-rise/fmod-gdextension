@@ -214,6 +214,7 @@ else:
 # binary receives the dependencies. Include paths and compile flags stay on
 # fmod_env so they only affect this module's source files.
 fmod_env.Append(CPPPATH=fmod_include_dirs)
+fmod_env.disable_warnings()
 if link_dirs:
     env.Append(LIBPATH=link_dirs)
 if link_libraries:

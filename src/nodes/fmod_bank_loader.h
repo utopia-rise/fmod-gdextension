@@ -1,10 +1,19 @@
 #ifndef GODOTFMOD_FMOD_BANK_LOADER_H
 #define GODOTFMOD_FMOD_BANK_LOADER_H
 
-#include "classes/node.hpp"
 #include "studio/fmod_bank.h"
 
+#ifdef GDEXTENSION
+#include "classes/node.hpp"
+#else
+#include "scene/main/node.h"
+
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodBankLoader : public Node {
         GDCLASS(FmodBankLoader, Node)
 
@@ -32,6 +41,9 @@ namespace godot {
     public:
         static void _bind_methods();
     };
-}// namespace godot
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_BANK_LOADER_H

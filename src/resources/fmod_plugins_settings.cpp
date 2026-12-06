@@ -4,10 +4,15 @@
 
 #include <helpers/common.h>
 
+#ifdef GDEXTENSION
 #include <classes/project_settings.hpp>
 #include <classes/resource_loader.hpp>
 
 using namespace godot;
+#else
+#include "core/config/project_settings.h"
+#include "core/io/resource_loader.h"
+#endif
 
 void FmodPluginsSettings::set_plugins_base_path(const String& p_base_path) {
     _plugins_base_path = p_base_path;

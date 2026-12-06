@@ -6,9 +6,16 @@
 #include <resources/fmod_settings.h>
 
 #include <sstream>
-#include <variant/string.hpp>
 
+#ifdef GDEXTENSION
+#include <variant/string.hpp>
+#else
+#include "core/string/ustring.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     // Log level enumeration
     enum FMODLogLevel {
@@ -28,6 +35,8 @@ namespace godot {
     FMOD_RESULT fmod_debug_callback(FMOD_DEBUG_FLAGS flags, const char* file, int line, const char* func, const char* message);
     }
 
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 #endif

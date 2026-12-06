@@ -122,7 +122,12 @@ double FmodAudioStreamPlayback::_get_playback_position() const {
     return 0;
 }
 
+#ifdef GDEXTENSION
 int32_t FmodAudioStreamPlayback::_mix_resampled(AudioFrame* p_dst_buffer, int32_t p_frame_count) {
+#else
+int FmodAudioStreamPlayback::_mix_resampled(GDExtensionPtr<AudioFrame> p_dst_buffer, int p_frame_count) {
+#endif
+
     MutexLock lock(output.mutex);
     if (output.state == nullptr) {
         memset(p_dst_buffer, 0, p_frame_count * sizeof(AudioFrame));

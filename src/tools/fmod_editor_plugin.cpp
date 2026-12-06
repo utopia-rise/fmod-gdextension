@@ -7,11 +7,17 @@
 #include <constants.h>
 #include <resources/fmod_settings.h>
 
+#ifdef GDEXTENSION
 #include <classes/project_settings.hpp>
 #include <core/object.hpp>
 #include <variant/typed_array.hpp>
 
 using namespace godot;
+#else
+#include "core/config/project_settings.h"
+#include "core/object/object.h"
+#include "core/variant/typed_array.h"
+#endif
 
 static String get_setting_path(const char* p_option) {
     return vformat("%s/%s", FMOD_SETTINGS_BASE_PATH, p_option);

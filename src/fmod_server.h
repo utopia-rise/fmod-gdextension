@@ -1,9 +1,7 @@
 #ifndef GODOTFMOD_FMOD_SERVER_H
 #define GODOTFMOD_FMOD_SERVER_H
 
-#include "core/binder_common.hpp"
 #include "core/fmod_file.h"
-#include "core/object_id.hpp"
 #include "data/performance_data.h"
 #include "fmod_cache.h"
 #include "resources/fmod_plugins_settings.h"
@@ -12,25 +10,45 @@
 #include "studio/fmod_event.h"
 #include "studio/fmod_event_description.h"
 #include "studio/fmod_vca.h"
+
+#include <callback/event_callbacks.h>
+#include <resources/fmod_settings.h>
+#include <fmod.hpp>
+#include <fmod_studio.hpp>
+
+#ifdef GDEXTENSION
+#include "core/object_id.hpp"
+#include "core/binder_common.hpp"
 #include "templates/hash_map.hpp"
 #include "templates/local_vector.hpp"
 #include "templates/mutex.hpp"
 #include "templates/vector.hpp"
 #include "variant/string.hpp"
-
-#include <callback/event_callbacks.h>
-#include <resources/fmod_settings.h>
-
 #include <classes/canvas_item.hpp>
 #include <classes/global_constants.hpp>
 #include <classes/object.hpp>
 #include <core/object.hpp>
-#include <fmod.hpp>
-#include <fmod_studio.hpp>
 #include <godot.hpp>
 #include <variant/utility_functions.hpp>
+#else
+#include "core/object/object_id.h"
+#include "core/variant/binder_common.h"
+#include "core/templates/hash_map.h"
+#include "core/templates/local_vector.h"
+#include "core/os/mutex.h"
+#include "core/templates/vector.h"
+#include "core/string/ustring.h"
+#include "scene/main/canvas_item.h"
+#include "core/object/object.h"
+#include "core/variant/variant.h"
+#include "core/variant/variant_utility.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     struct OneShot {
         NodeWrapper wrapper;
@@ -45,7 +63,11 @@ namespace godot {
 
     struct Callback {
         FMOD_STUDIO_EVENT_CALLBACK_TYPE type;
+        #ifdef GDEXTENSION
         godot::Callable callable;
+        #else
+        Callable callable;
+        #endif
         Dictionary fmod_callback_properties;
     };
 
@@ -387,6 +409,9 @@ namespace godot {
             p_event->set_parameter_by_name(*parameter.identifier.name, parameter.value);
         }
     }
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_SERVER_H

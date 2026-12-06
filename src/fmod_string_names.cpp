@@ -1,6 +1,8 @@
 #include "fmod_string_names.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 FmodStringNames* FmodStringNames::instance = nullptr;
 

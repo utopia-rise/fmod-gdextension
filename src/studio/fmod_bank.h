@@ -1,14 +1,22 @@
 #ifndef GODOTFMOD_FMOD_BANK_H
 #define GODOTFMOD_FMOD_BANK_H
 
-#include "classes/ref_counted.hpp"
-#include "core/binder_common.hpp"
 #include "fmod_bus.h"
 #include "fmod_studio.hpp"
 #include "fmod_vca.h"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
+#include "classes/ref_counted.hpp"
+#include "core/binder_common.hpp"
+#else
+#include "core/object/ref_counted.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodEventDescription;
 
     class FmodBank : public RefCounted {
@@ -73,7 +81,10 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 VARIANT_BITFIELD_CAST(FmodBank::StudioLoadBankFlags);
 VARIANT_ENUM_CAST(FmodBank::StudioLoadingState);

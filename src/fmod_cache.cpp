@@ -1,11 +1,16 @@
-
 #include "fmod_cache.h"
 
-#include "classes/project_settings.hpp"
 #include "helpers/common.h"
+
+#ifdef GDEXTENSION
 #include "variant/char_string.hpp"
+#include "classes/project_settings.hpp"
 
 using namespace godot;
+#else
+#include "core/string/ustring.h"
+#include "core/config/project_settings.h"
+#endif
 
 FmodCache::FmodCache(FMOD::Studio::System* p_system, FMOD::System* p_core_system) :
   system(p_system),

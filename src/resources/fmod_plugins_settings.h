@@ -1,11 +1,18 @@
 #ifndef GODOTFMOD_FMOD_PLUGINS_SETTINGS_H
 #define GODOTFMOD_FMOD_PLUGINS_SETTINGS_H
 
-
+#ifdef GDEXTENSION
 #include <classes/resource.hpp>
 #include <variant/typed_array.hpp>
+#else
+#include "core/io/resource.h"
+#include "core/variant/typed_array.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodStaticPluginMethod : public Resource {
         GDCLASS(FmodStaticPluginMethod, Resource)
 
@@ -61,9 +68,16 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
-}
 
+#ifdef GDEXTENSION
+}
+#endif
+
+#ifdef GDEXTENSION
 VARIANT_ENUM_CAST(godot::FmodStaticPluginMethod::Type);
+#else
+VARIANT_ENUM_CAST(FmodStaticPluginMethod::Type);
+#endif
 
 
 #endif //GODOTFMOD_FMOD_PLUGINS_SETTINGS_H

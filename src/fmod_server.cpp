@@ -1,9 +1,6 @@
 #include "callback/file_callbacks.h"
 #include "callback/file_callbacks_async.h"
 #include "callback/file_callbacks_sync.h"
-#include "classes/dir_access.hpp"
-#include "classes/engine.hpp"
-#include "classes/os.hpp"
 #include "data/performance_data.h"
 #include "fmod_logging.h"
 #include "helpers/common.h"
@@ -15,17 +12,32 @@
 #include <fmod_server.h>
 #include <nodes/fmod_runtime.h>
 
-#include <classes/node3d.hpp>
-#include <classes/project_settings.hpp>
-#include <classes/scene_tree.hpp>
-#include <classes/window.hpp>
-#include <core/object.hpp>
 
 #ifdef WEB_ENABLED
 #include <emscripten.h>
 #endif
 
+#ifdef GDEXTENSION
+#include <classes/node3d.hpp>
+#include <classes/project_settings.hpp>
+#include <classes/scene_tree.hpp>
+#include <classes/window.hpp>
+#include <core/object.hpp>
+#include "classes/dir_access.hpp"
+#include "classes/engine.hpp"
+#include "classes/os.hpp"
+
 using namespace godot;
+#else
+#include "scene/3d/node_3d.h"
+#include "core/config/project_settings.h"
+#include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
+#include "core/object/object.h"
+#include "core/io/dir_access.h"
+#include "core/config/engine.h"
+#include "core/os/os.h"
+#endif
 
 FmodServer* FmodServer::singleton = nullptr;
 
@@ -346,7 +358,11 @@ void FmodServer::update() {
         MutexLock lock(callback_mutex);
         for (const Callback& callback : callbacks_to_process) {
             if (!callback.callable.is_valid()) { continue; }// Don't run the callback if the object has been killed
+            #ifdef GDEXTENSION
             godot::Array args = godot::Array();
+            #else
+            Array args = Array();
+            #endif
             args.append(callback.fmod_callback_properties);
             args.append(callback.type);
             callback.callable.callv(args);

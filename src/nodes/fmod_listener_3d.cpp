@@ -2,7 +2,9 @@
 
 #include "fmod_server.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodListener3D::_bind_methods() {
     FmodListener<FmodListener3D, Node3D>::_bind_methods();

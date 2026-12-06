@@ -3,10 +3,17 @@
 
 #include "fmod_studio_common.h"
 
+#ifdef GDEXTENSION
 #include <classes/ref.hpp>
 #include <classes/ref_counted.hpp>
+#else
+#include "core/object/ref_counted.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodParameterDescription : public RefCounted {
         GDCLASS(FmodParameterDescription, RefCounted)
 
@@ -36,6 +43,9 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 }
+#endif
 
 #endif// GODOTFMOD_FMOD_PARAMETER_DESCRIPTION_H

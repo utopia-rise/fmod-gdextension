@@ -3,13 +3,23 @@
 #include <helpers/common.h>
 #include <resources/fmod_settings.h>
 
-#include <classes/project_settings.hpp>
 #include <fmod.hpp>
 #include <sstream>
+
+#ifdef GDEXTENSION
+#include <classes/project_settings.hpp>
 #include <variant/string.hpp>
 #include <variant/utility_functions.hpp>
+#else
+#include "core/config/project_settings.h"
+#include "core/string/ustring.h"
+#include "core/string/print_string.h"
+#include "core/error/error_macros.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     void logging_init(const Ref<FmodSettings>& p_settings) {
         if (p_settings.is_valid()) {
@@ -30,7 +40,11 @@ namespace godot {
                 }
 
                 case FMOD_DEBUG_MODE_FILE: {
+                    #ifdef GDEXTENSION
                     UtilityFunctions::push_warning("FMOD log output set to File");
+                    #else
+                    WARN_PRINT("FMOD log output set to File");
+                    #endif
                     // Output to a file
                     String file_path = p_settings->get_log_file_path();
                     CharString file_path_utf8 = file_path.utf8();
@@ -45,7 +59,12 @@ namespace godot {
                 default: {
                     // Fallback to TTY if somehow an invalid value is set
                     FMOD::Debug_Initialize(debug_flags, FMOD_DEBUG_MODE_TTY, nullptr, nullptr);
+                    #ifdef GDEXTENSION
                     UtilityFunctions::push_warning("Invalid FMOD log output setting, defaulting to TTY");
+                    #else
+                    WARN_PRINT("Invalid FMOD log output setting, defaulting to TTY");
+                    #endif
+
                     break;
                 }
             }
@@ -56,17 +75,37 @@ namespace godot {
     void log_fmod_message(FMODLogLevel level, const String& message) {
         switch (level) {
             case LOG_ERROR:
+                #ifdef GDEXTENSION
                 UtilityFunctions::push_error(message);
+                #else
+                ERR_PRINT(message);
+                #endif
+
                 break;
             case LOG_WARNING:
+                #ifdef GDEXTENSION
                 UtilityFunctions::push_warning(message);
+                #else
+                WARN_PRINT(message);
+                #endif
+
                 break;
             case LOG_VERBOSE:
+                #ifdef GDEXTENSION
                 UtilityFunctions::print_verbose(message);
+                #else
+                print_verbose(message);
+                #endif
+
                 break;
             case LOG_INFO:
             default:
+                #ifdef GDEXTENSION
                 UtilityFunctions::print(message);
+                #else
+                print_line(message);
+                #endif
+
                 break;
         }
     }
@@ -115,4 +154,6 @@ namespace godot {
     }
     }
 
+#ifdef GDEXTENSION
 }// namespace godot
+#endif

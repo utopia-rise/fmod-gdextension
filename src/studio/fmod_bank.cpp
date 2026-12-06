@@ -4,7 +4,9 @@
 #include "fmod_server.h"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodBank::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_loading_state"), &FmodBank::get_loading_state);
