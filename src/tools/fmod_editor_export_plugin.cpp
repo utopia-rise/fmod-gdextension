@@ -8,9 +8,13 @@
 #include <helpers/files.h>
 #include <plugins/plugins_helper.h>
 
+#ifdef GDEXTENSION
 #include <classes/file_access.hpp>
 
 using namespace godot;
+#else
+#include "core/io/file_access.h"
+#endif
 
 constexpr const char* FMOD_FILE_EXTENSIONS[4] {".bank", ".ogg", ".mp3", ".wav"};
 constexpr const char* ANDROID_BUILD_DIRS[2] = { "res://android/build", "res:///android/build" };
@@ -21,7 +25,11 @@ constexpr const char* WEB_THREAD_POOL_SIZE_OPTION = "threads/emscripten_pool_siz
 constexpr int GODOT_DEFAULT_WEB_THREAD_POOL_SIZE = 8;
 constexpr int FMOD_STUDIO_WEB_THREAD_COUNT = 9;
 
+#ifdef GDEXTENSION
 void FmodEditorExportPlugin::_export_begin(const PackedStringArray& features, bool is_debug, const String& path, uint32_t flags) {
+#else
+void FmodEditorExportPlugin::_export_begin(const HashSet<String> &features, bool is_debug, const String &path, int flags) {
+#endif
 
     if (get_option(FMOD_AUTO_EXPORT_BANKS_SETTINGS_KEY) != Variant(false)) {
 
@@ -80,7 +88,11 @@ void FmodEditorExportPlugin::_export_begin(const PackedStringArray& features, bo
     } else if (is_ios_export) {
         PackedStringArray plugins_libraries_path = _get_libraries_to_export(plugins_settings, "ios", ".a");
         for (const String& library_path : plugins_libraries_path) {
+            #ifdef GDEXTENSION
             add_ios_project_static_lib(library_path);
+            #else
+            add_apple_embedded_platform_project_static_lib(library_path);
+            #endif
         }
 
         String cpp_code_declaration = R"(
@@ -117,7 +129,7 @@ extern "C" __attribute__((visibility("default"))) __attribute__((used)) uint32_t
         int64_t method_count = plugin_methods.size();
         for (int i = 0; i < method_count; ++i) {
             const Ref<FmodStaticPluginMethod>& plugin_method = plugin_methods[i];
-            const String& method_name = plugin_method->get_method_name();
+            const String& method_name = plugin_method->get_function_name();
             switch (plugin_method->get_type()) {
                 case FmodStaticPluginMethod::CODEC:
                     cpp_code_external_plugin_declaration +=
@@ -151,6 +163,7 @@ extern "C" __attribute__((visibility("default"))) __attribute__((used)) uint32_t
     return handles;
 }
 )";
+        #ifdef GDEXTENSION
         add_ios_cpp_code(
                 vformat(
                         "%s%s%s",
@@ -159,6 +172,16 @@ extern "C" __attribute__((visibility("default"))) __attribute__((used)) uint32_t
                         vformat(cpp_code_load_method, method_count, method_count)
                 )
         );
+        #else
+        add_apple_embedded_platform_cpp_code(
+                vformat(
+                        "%s%s%s",
+                        cpp_code_declaration,
+                        cpp_code_external_plugin_declaration,
+                        vformat(cpp_code_load_method, method_count, method_count)
+                )
+        );
+        #endif
     } else if (is_android_export) {
         bool is_x86 = features.has("x86_64");
         bool is_arm64 = features.has("arm64");
@@ -187,10 +210,17 @@ extern "C" __attribute__((visibility("default"))) __attribute__((used)) uint32_t
     }
 }
 
+#ifdef GDEXTENSION
 String FmodEditorExportPlugin::_get_name() const {
     return "FmodEditorExportPlugin";
 }
+#else
+String FmodEditorExportPlugin::get_name() const {
+    return "FmodEditorExportPlugin";
+}
+#endif
 
+#ifdef GDEXTENSION
 TypedArray<Dictionary> FmodEditorExportPlugin::_get_export_options(const Ref<EditorExportPlatform>& platform) const {
     TypedArray<Dictionary> options;
 
@@ -199,16 +229,22 @@ TypedArray<Dictionary> FmodEditorExportPlugin::_get_export_options(const Ref<Edi
         Dictionary option;
         option["name"] = FMOD_AUTO_EXPORT_BANKS_SETTINGS_KEY;
         option["type"] = Variant::BOOL;
-        
+
         option_dict["option"] = option;
         option_dict["default_value"] = true;
         option_dict["update_visibility"] = true;
-        
+
         options.append(option_dict);
     }
-    
+
     return options;
 }
+#else
+void FmodEditorExportPlugin::_get_export_options(const Ref<EditorExportPlatform> &p_export_platform, List<EditorExportPlatform::ExportOption> *r_options) const {
+    PropertyInfo prop_info(Variant::BOOL, FMOD_AUTO_EXPORT_BANKS_SETTINGS_KEY);
+    r_options->push_back(EditorExportPlatform::ExportOption(prop_info, true));
+}
+#endif
 
 // A threaded web export starts every thread from a pool of web workers created up front. FMOD's threads start while
 // System::initialize waits for them, so they need workers on top of Godot's: past the pool, the page deadlocks.
@@ -221,6 +257,7 @@ String FmodEditorExportPlugin::_get_export_option_warning(const Ref<EditorExport
     return vformat("FMOD starts %d threads of its own: set at least %d, or the game freezes when FMOD starts.", FMOD_STUDIO_WEB_THREAD_COUNT, required_pool_size);
 }
 
+#ifdef GDEXTENSION
 bool FmodEditorExportPlugin::_supports_platform(const Ref<EditorExportPlatform>& platform) const {
     String os_name = platform->get_os_name();
     for (const char* supported : SUPPORTED_EXPORT_PLATFORMS) {
@@ -228,6 +265,15 @@ bool FmodEditorExportPlugin::_supports_platform(const Ref<EditorExportPlatform>&
     }
     return false;
 }
+#else
+bool FmodEditorExportPlugin::supports_platform(const Ref<EditorExportPlatform>& platform) const {
+    String os_name = platform->get_os_name();
+    for (const char* supported : SUPPORTED_EXPORT_PLATFORMS) {
+        if (os_name == supported) { return true; }
+    }
+    return false;
+}
+#endif
 
 void FmodEditorExportPlugin::_bind_methods() {}
 

@@ -1,15 +1,23 @@
 #ifndef GODOTFMOD_FMOD_EVENT_EMITTER_H
 #define GODOTFMOD_FMOD_EVENT_EMITTER_H
 
-#include "classes/object.hpp"
 
 #include <constants.h>
 #include <fmod_server.h>
 #include <fmod_string_names.h>
 
+#ifdef GDEXTENSION
 #include <classes/engine.hpp>
 #include <classes/project_settings.hpp>
 #include <variant/utility_functions.hpp>
+#include "classes/object.hpp"
+#else
+#include "core/config/engine.h"
+#include "core/config/project_settings.h"
+#include "core/variant/variant_utility.h"
+#include "core/object/object.h"
+#include "core/object/class_db.h"
+#endif
 
 static constexpr const char* BEAT_SIGNAL_STRING = "timeline_beat";
 static constexpr const char* MARKER_SIGNAL_STRING = "timeline_marker";
@@ -18,7 +26,9 @@ static constexpr const char* STARTED_SIGNAL_STRING = "started";
 static constexpr const char* RESTARTED_SIGNAL_STRING = "restarted";
 static constexpr const char* STOPPED_SIGNAL_STRING = "stopped";
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     template<class Derived, class NodeType>
     class FmodEventEmitter : public NodeType {
@@ -487,7 +497,12 @@ namespace godot {
 
     template<class Derived, class NodeType>
     void FmodEventEmitter<Derived, NodeType>::_stop_and_restart_if_autoplay() {
+        #ifdef GDEXTENSION
         if (!reinterpret_cast<Derived*>(this)->is_node_ready()) return;
+        #else
+        Node *node = Object::cast_to<Node>(this);
+        if (!node || !node->is_inside_tree()) return;
+        #endif
 
         stop();
 
@@ -635,11 +650,19 @@ namespace godot {
 
     template<class Derived, class NodeType>
     bool FmodEventEmitter<Derived, NodeType>::_set(const StringName& p_name, const Variant& p_property) {
+        #ifdef GDEXTENSION
         if (!p_name.begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #else
+        if (!String(p_name).begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #endif
         if (p_name == FmodStringNames::get_instance()->event_parameter_prefix_for_properties) { return false; }
 
         PackedStringArray parts {
-          p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #ifdef GDEXTENSION
+            p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #else
+            String(p_name).trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #endif
         };
 
         const String& parameter_name {parts[0]};
@@ -691,11 +714,19 @@ namespace godot {
 
     template<class Derived, class NodeType>
     bool FmodEventEmitter<Derived, NodeType>::_get(const StringName& p_name, Variant& r_property) const {
+        #ifdef GDEXTENSION
         if (!p_name.begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #else
+        if (!String(p_name).begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #endif
         if (p_name == FmodStringNames::get_instance()->event_parameter_prefix_for_properties) { return false; }
 
         PackedStringArray parts {
-          p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #ifdef GDEXTENSION
+            p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #else
+            String(p_name).trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #endif
         };
 
         Parameter* parameter {_find_parameter(parts[0])};
@@ -728,11 +759,19 @@ namespace godot {
 
     template<class Derived, class NodeType>
     bool FmodEventEmitter<Derived, NodeType>::_property_can_revert(const StringName& p_name) const {
+        #ifdef GDEXTENSION
         if (!p_name.begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #else
+        if (!String(p_name).begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #endif
         if (p_name == FmodStringNames::get_instance()->event_parameter_prefix_for_properties) { return false; }
 
         PackedStringArray parts {
-          p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #ifdef GDEXTENSION
+            p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #else
+            String(p_name).trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #endif
         };
 
         if (parts.size() == 1) { return true; }
@@ -742,11 +781,19 @@ namespace godot {
 
     template<class Derived, class NodeType>
     bool FmodEventEmitter<Derived, NodeType>::_property_get_revert(const StringName& p_name, Variant& r_property) const {
+        #ifdef GDEXTENSION
         if (!p_name.begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #else
+        if (!String(p_name).begins_with(FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)) { return false; }
+        #endif
         if (p_name == FmodStringNames::get_instance()->event_parameter_prefix_for_properties) { return false; }
 
         PackedStringArray parts {
-          p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #ifdef GDEXTENSION
+            p_name.trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #else
+            String(p_name).trim_prefix(vformat("%s/", FmodStringNames::EVENT_PARAMETER_PREFIX_FOR_PROPERTIES)).split("/")
+            #endif
         };
 
         Parameter* parameter {_find_parameter(parts[0])};
@@ -758,7 +805,11 @@ namespace godot {
             if (desc.is_null()) { return false; }
             const float default_value = desc->get_default_value();
             if (parameter->labels.is_empty()) {
+                #ifdef GDEXTENSION
                 r_property = UtilityFunctions::type_convert(default_value, parameter->variant_type);
+                #else
+                r_property = VariantUtilityFunctions::type_convert(default_value, parameter->variant_type);
+                #endif
                 return true;
             }
             const int label_index = static_cast<int>(default_value);
@@ -922,12 +973,25 @@ namespace godot {
         ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "volume", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_DEFAULT), "set_volume", "get_volume");
         ADD_PROPERTY(PropertyInfo(Variant::BOOL, "paused", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE), "set_paused", "is_paused");
 
+        #ifdef GDEXTENSION
         ADD_SIGNAL(MethodInfo(BEAT_SIGNAL_STRING, PropertyInfo(Variant::DICTIONARY, "params")));
         ADD_SIGNAL(MethodInfo(MARKER_SIGNAL_STRING, PropertyInfo(Variant::DICTIONARY, "params")));
         ADD_SIGNAL(MethodInfo(START_FAILED_SIGNAL_STRING));
         ADD_SIGNAL(MethodInfo(STARTED_SIGNAL_STRING));
         ADD_SIGNAL(MethodInfo(RESTARTED_SIGNAL_STRING));
         ADD_SIGNAL(MethodInfo(STOPPED_SIGNAL_STRING));
+        #else
+        ClassDB::add_signal(get_class_static(), MethodInfo(BEAT_SIGNAL_STRING, PropertyInfo(Variant::DICTIONARY, "params")));
+        ClassDB::add_signal(get_class_static(), MethodInfo(MARKER_SIGNAL_STRING, PropertyInfo(Variant::DICTIONARY, "params")));
+        ClassDB::add_signal(get_class_static(), MethodInfo(START_FAILED_SIGNAL_STRING));
+        ClassDB::add_signal(get_class_static(), MethodInfo(STARTED_SIGNAL_STRING));
+        ClassDB::add_signal(get_class_static(), MethodInfo(RESTARTED_SIGNAL_STRING));
+        ClassDB::add_signal(get_class_static(), MethodInfo(STOPPED_SIGNAL_STRING));
+        #endif
     }
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
+
 #endif// GODOTFMOD_FMOD_EVENT_EMITTER_H

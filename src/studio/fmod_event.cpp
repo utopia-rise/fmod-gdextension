@@ -4,7 +4,9 @@
 #include "helpers/maths.h"
 #include "fmod_event.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodEvent::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_parameter_by_name", "parameter_name"), &FmodEvent::get_parameter_by_name);

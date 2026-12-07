@@ -3,10 +3,17 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+
+#ifdef GDEXTENSION
 #include <templates/local_vector.hpp>
 #include <templates/mutex.hpp>
 
 using namespace godot;
+
+#else
+#include "core/templates/local_vector.h"
+#include "core/os/mutex.h"
+#endif
 
 // FMOD's output when it plays on a Godot bus. FmodAudioStream reads FMOD's mix from Godot's audio thread:
 // - on demand (MIX_DIRECT), reading runs FMOD's mixer on that thread, so FMOD's time follows Godot's mix, as Movie
@@ -115,7 +122,12 @@ double FmodAudioStreamPlayback::_get_playback_position() const {
     return 0;
 }
 
+#ifdef GDEXTENSION
 int32_t FmodAudioStreamPlayback::_mix_resampled(AudioFrame* p_dst_buffer, int32_t p_frame_count) {
+#else
+int FmodAudioStreamPlayback::_mix_resampled(GDExtensionPtr<AudioFrame> p_dst_buffer, int p_frame_count) {
+#endif
+
     MutexLock lock(output.mutex);
     if (output.state == nullptr) {
         memset(p_dst_buffer, 0, p_frame_count * sizeof(AudioFrame));

@@ -1,11 +1,7 @@
 #ifndef GODOTFMOD_COMMON_H
 #define GODOTFMOD_COMMON_H
 
-#include "classes/canvas_item.hpp"
-#include "classes/node3d.hpp"
-#include "classes/ref.hpp"
 #include "fmod_common.h"
-#include "variant/utility_functions.hpp"
 
 #include <fmod_errors.h>
 #include <fmod_studio.h>
@@ -13,11 +9,14 @@
 #include <helpers/current_function.h>
 
 #include <cstdio>
+
+#ifdef GDEXTENSION
 #include <godot.hpp>
 #include <variant/utility_functions.hpp>
-
-#define MAX_PATH_SIZE 512
-#define MAX_DRIVER_NAME_SIZE 256
+#include "classes/canvas_item.hpp"
+#include "classes/node3d.hpp"
+#include "classes/ref.hpp"
+#include "variant/utility_functions.hpp"
 
 #define GODOT_LOG_INFO(message) UtilityFunctions::print(message);
 #define GODOT_LOG_VERBOSE(message) UtilityFunctions::print_verbose(message);
@@ -26,6 +25,27 @@
 
 #define ERROR_CHECK_WITH_REASON(_result, _reason) \
     (((_result) != FMOD_OK) ? (godot::UtilityFunctions::push_error(_reason, BOOST_CURRENT_FUNCTION, __FILE__, __LINE__), false) : true)
+
+#else
+#include "core/variant/variant.h"
+#include "scene/main/canvas_item.h"
+#include "scene/3d/node_3d.h"
+#include "core/object/ref_counted.h"
+#include "core/object/object.h"
+#include "core/string/print_string.h"
+#include "core/error/error_macros.h"
+
+#define GODOT_LOG_INFO(message) print_line(message);
+#define GODOT_LOG_VERBOSE(message) print_verbose(message);
+#define GODOT_LOG_WARNING(message) WARN_PRINT(message);
+#define GODOT_LOG_ERROR(message) ERR_PRINT(message);
+
+#define ERROR_CHECK_WITH_REASON(_result, _reason) \
+    (((_result) != FMOD_OK) ? (ERR_PRINT(_reason), false) : true)
+#endif
+
+#define MAX_PATH_SIZE 512
+#define MAX_DRIVER_NAME_SIZE 256
 
 #define ERROR_CHECK(_result) ((_result) == FMOD_OK)
 
@@ -107,7 +127,9 @@ public:                                                                  \
                                                                          \
 private:
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
 
     class NodeWrapper {
         Node* node {nullptr};
@@ -121,7 +143,11 @@ namespace godot {
 
     public:
         bool is_valid() const {
+            #ifdef GDEXTENSION
             if (!node || !id.is_valid() || !UtilityFunctions::is_instance_id_valid(id)) { return false; }
+            #else
+            if (!node || !id.is_valid() || ObjectDB::get_instance(id) == nullptr) { return false; }
+            #endif
             return node->is_inside_tree();
         }
 
@@ -196,6 +222,9 @@ namespace godot {
             && first.Data4[3] == second.Data4[3] && first.Data4[4] == second.Data4[4] && first.Data4[5] == second.Data4[5]
             && first.Data4[6] == second.Data4[6] && first.Data4[7] == second.Data4[7];
     }
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 #endif// GODOTFMOD_COMMON_H

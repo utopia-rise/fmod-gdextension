@@ -1,9 +1,6 @@
 #include "callback/file_callbacks.h"
 #include "callback/file_callbacks_async.h"
 #include "callback/file_callbacks_sync.h"
-#include "classes/dir_access.hpp"
-#include "classes/engine.hpp"
-#include "classes/os.hpp"
 #include "data/performance_data.h"
 #include "fmod_logging.h"
 #include "helpers/common.h"
@@ -15,17 +12,33 @@
 #include <fmod_server.h>
 #include <nodes/fmod_runtime.h>
 
-#include <classes/node3d.hpp>
-#include <classes/project_settings.hpp>
-#include <classes/scene_tree.hpp>
-#include <classes/window.hpp>
-#include <core/object.hpp>
 
 #ifdef WEB_ENABLED
 #include <emscripten.h>
 #endif
 
+#ifdef GDEXTENSION
+#include <classes/node3d.hpp>
+#include <classes/project_settings.hpp>
+#include <classes/scene_tree.hpp>
+#include <classes/window.hpp>
+#include <core/object.hpp>
+#include "classes/dir_access.hpp"
+#include "classes/engine.hpp"
+#include "classes/os.hpp"
+
 using namespace godot;
+#else
+#include "scene/3d/node_3d.h"
+#include "core/config/project_settings.h"
+#include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
+#include "core/object/object.h"
+#include "core/io/dir_access.h"
+#include "core/config/engine.h"
+#include "core/os/os.h"
+#include "core/object/callable_mp.h"
+#endif
 
 FmodServer* FmodServer::singleton = nullptr;
 
@@ -346,7 +359,11 @@ void FmodServer::update() {
         MutexLock lock(callback_mutex);
         for (const Callback& callback : callbacks_to_process) {
             if (!callback.callable.is_valid()) { continue; }// Don't run the callback if the object has been killed
+            #ifdef GDEXTENSION
             godot::Array args = godot::Array();
+            #else
+            Array args = Array();
+            #endif
             args.append(callback.fmod_callback_properties);
             args.append(callback.type);
             callback.callable.callv(args);
@@ -439,7 +456,11 @@ String FmodServer::get_godot_audio_bus() const {
 }
 
 void FmodServer::add_runtime_to_scene_tree() {
+    #ifdef GDEXTENSION
     SceneTree* tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
+    #else
+    SceneTree* tree = Object::cast_to<SceneTree>(OS::get_singleton()->get_main_loop());
+    #endif
     if (!isInitialized || !tree || ObjectDB::get_instance(runtime)) { return; }
 
     FmodRuntime* runtime_node = memnew(FmodRuntime);
@@ -616,10 +637,17 @@ Ref<FmodBank> FmodServer::load_bank(const String& pathToBank, BitField<FmodBank:
     if (cache->has_bank(pathToBank)) { return cache->get_bank(pathToBank); }// bank is already loaded
 
 #ifdef DEBUG_ENABLED
+    #ifdef GDEXTENSION
     if (!FileAccess::file_exists(pathToBank)) {
         GODOT_LOG_ERROR(vformat("Cannot load bank at %s", pathToBank))
         return {};
     }
+    #else
+    if (!FileAccess::exists(pathToBank)) {
+        GODOT_LOG_ERROR(vformat("Cannot load bank at %s", pathToBank))
+        return {};
+    }
+    #endif
 #endif
 
     return cache->add_bank(pathToBank, fmod_enum_cast<FMOD_STUDIO_LOAD_BANK_FLAGS>(flags));
@@ -627,10 +655,17 @@ Ref<FmodBank> FmodServer::load_bank(const String& pathToBank, BitField<FmodBank:
 
 void FmodServer::unload_bank(const String& pathToBank) {
 #ifdef DEBUG_ENABLED
+    #ifdef GDEXTENSION
     if (!FileAccess::file_exists(pathToBank)) {
         GODOT_LOG_ERROR(vformat("Cannot unload bank at %s", pathToBank))
         return;
     }
+    #else
+    if (!FileAccess::exists(pathToBank)) {
+        GODOT_LOG_ERROR(vformat("Cannot unload bank at %s", pathToBank))
+        return;
+    }
+    #endif
 #endif
 
     cache->remove_bank(pathToBank);

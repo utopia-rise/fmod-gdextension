@@ -2,7 +2,9 @@
 
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodBus::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_mute"), &FmodBus::get_mute);

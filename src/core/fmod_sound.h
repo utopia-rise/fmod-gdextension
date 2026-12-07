@@ -1,14 +1,26 @@
 #ifndef GODOTFMOD_FMOD_SOUND_H
 #define GODOTFMOD_FMOD_SOUND_H
 
-#include "classes/ref.hpp"
-#include "classes/ref_counted.hpp"
 #include "core/fmod_file.h"
 #include "fmod.hpp"
+
+#ifdef GDEXTENSION
 #include "variant/vector2.hpp"
 #include "variant/vector3.hpp"
+#include "classes/ref.hpp"
+#include "classes/ref_counted.hpp"
+#else
+#include "core/object/ref_counted.h"
+#include "core/math/vector2.h"
+#include "core/math/vector3.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodSound : public RefCounted {
         GDCLASS(FmodSound, RefCounted);
 
@@ -54,6 +66,9 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
-}// namespace godot
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_SOUND_H

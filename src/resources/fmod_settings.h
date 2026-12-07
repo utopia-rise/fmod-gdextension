@@ -4,10 +4,17 @@
 #include "fmod_common.h"
 #include "fmod_plugins_settings.h"
 
+#ifdef GDEXTENSION
 #include <classes/resource.hpp>
 #include <core/binder_common.hpp>
+#else
+#include "core/io/resource.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     // A Project Setting of FMOD: its path below "Fmod/", the FmodSettings property it sets, whether it shows without
     // Advanced Settings, and the path an older version stored it at. Its type and hint are those of the property.
     struct FmodProjectSetting {
@@ -222,7 +229,10 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 } // namespace godot
+#endif
 
 VARIANT_ENUM_CAST(FmodSettings::SpeakerMode);
 VARIANT_ENUM_CAST(FmodSettings::OutputRouting);

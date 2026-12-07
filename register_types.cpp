@@ -1,37 +1,43 @@
-#include "callback/audio_callbacks.h"
-#include "callback/file_callbacks_async.h"
-#include "constants.h"
-#include "core/fmod_file.h"
-#include "core/fmod_sound.h"
-#include "data/performance_data.h"
-#include "fmod_server.h"
-#include "fmod_string_names.h"
-#include "nodes/fmod_bank_loader.h"
-#include "nodes/fmod_event_emitter_2d.h"
-#include "nodes/fmod_event_emitter_3d.h"
-#include "nodes/fmod_listener_2d.h"
-#include "nodes/fmod_listener_3d.h"
-#include "nodes/fmod_runtime.h"
-#include "resources/fmod_plugins_settings.h"
-#include "resources/fmod_settings.h"
-#include "studio/fmod_bank.h"
-#include "studio/fmod_bus.h"
-#include "studio/fmod_event.h"
-#include "studio/fmod_event_description.h"
-#include "studio/fmod_vca.h"
+#include "src/callback/audio_callbacks.h"
+#include "src/callback/file_callbacks_async.h"
+#include "src/constants.h"
+#include "src/core/fmod_file.h"
+#include "src/core/fmod_sound.h"
+#include "src/data/performance_data.h"
+#include "src/fmod_server.h"
+#include "src/fmod_string_names.h"
+#include "src/nodes/fmod_bank_loader.h"
+#include "src/nodes/fmod_event_emitter_2d.h"
+#include "src/nodes/fmod_event_emitter_3d.h"
+#include "src/nodes/fmod_listener_2d.h"
+#include "src/nodes/fmod_listener_3d.h"
+#include "src/nodes/fmod_runtime.h"
+#include "src/resources/fmod_plugins_settings.h"
+#include "src/resources/fmod_settings.h"
+#include "src/studio/fmod_bank.h"
+#include "src/studio/fmod_bus.h"
+#include "src/studio/fmod_event.h"
+#include "src/studio/fmod_event_description.h"
+#include "src/studio/fmod_vca.h"
 
 #ifdef TOOLS_ENABLED
 #include <tools//fmod_editor_export_plugin.h>
 #endif
 
-#include <register_types.h>
-#include <studio/fmod_parameter_description.h>
-#include <tools/fmod_editor_plugin.h>
+#include "register_types.h"
+#include "src/studio/fmod_parameter_description.h"
+#include "src/tools/fmod_editor_plugin.h"
 
+#ifdef GDEXTENSION
 #include <classes/engine.hpp>
 #include <classes/project_settings.hpp>
 
 using namespace godot;
+
+#else
+#include "core/config/engine.h"
+#include "core/config/project_settings.h"
+#endif
 
 static FmodServer* fmod_singleton;
 
@@ -95,7 +101,11 @@ void initialize_fmod_module(ModuleInitializationLevel p_level) {
         // Server
         ClassDB::register_abstract_class<FmodServer>();
         fmod_singleton = memnew(FmodServer);
+        #ifdef GDEXTENSION
         Engine::get_singleton()->register_singleton("FmodServer", FmodServer::get_singleton());
+        #else
+        Engine::get_singleton()->add_singleton(Engine::Singleton("FmodServer", FmodServer::get_singleton()));
+        #endif
         initialize_fmod();
     }
 #ifdef TOOLS_ENABLED
@@ -118,11 +128,16 @@ void uninitialize_fmod_module(ModuleInitializationLevel p_level) {
         fmod_singleton->shutdown();
         FmodSettings::free_project_settings();
 
+        #ifdef GDEXTENSION
         Engine::get_singleton()->unregister_singleton("FmodServer");
+        #else
+        Engine::get_singleton()->remove_singleton("FmodServer");
+        #endif
         memdelete(fmod_singleton);
     }
 }
 
+#ifdef GDEXTENSION
 extern "C" {
 
 // Initialization.
@@ -137,4 +152,6 @@ fmod_library_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, GDExten
 
     return init_obj.init();
 }
+
 }
+#endif

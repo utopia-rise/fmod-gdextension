@@ -3,9 +3,16 @@
 
 #include <fmod_server.h>
 
+#ifdef GDEXTENSION
 #include <classes/engine.hpp>
+#else
+#include "core/config/engine.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     template<class Derived, class NodeType>
     class FmodListener : public NodeType {
 
@@ -189,6 +196,9 @@ namespace godot {
     const StringName& FmodListener<Derived, NodeType>::get_class_static() {
         return Derived::get_class_static();
     }
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_LISTENER_H

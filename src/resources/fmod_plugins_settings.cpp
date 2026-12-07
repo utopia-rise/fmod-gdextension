@@ -4,10 +4,16 @@
 
 #include <helpers/common.h>
 
+#ifdef GDEXTENSION
 #include <classes/project_settings.hpp>
 #include <classes/resource_loader.hpp>
 
 using namespace godot;
+#else
+#include "core/config/project_settings.h"
+#include "core/io/resource_loader.h"
+#include "core/object/class_db.h"
+#endif
 
 void FmodPluginsSettings::set_plugins_base_path(const String& p_base_path) {
     _plugins_base_path = p_base_path;
@@ -38,7 +44,12 @@ Ref<FmodPluginsSettings> FmodPluginsSettings::get_from_project_settings() {
         return settings;
     }
 
+    #ifdef GDEXTENSION
     if (!ResourceLoader::get_singleton()->exists(resource_path)) {
+    #else
+    if (!ResourceLoader::exists(resource_path)) {
+    #endif
+
         GODOT_LOG_WARNING(vformat("Cannot find FmodPluginsSettings at %s", resource_path));
 
         Ref<FmodPluginsSettings> settings;
@@ -46,7 +57,12 @@ Ref<FmodPluginsSettings> FmodPluginsSettings::get_from_project_settings() {
         return settings;
     }
 
+    #ifdef GDEXTENSION
     Ref<FmodPluginsSettings> settings = ResourceLoader::get_singleton()->load(resource_path);
+    #else
+    Ref<FmodPluginsSettings> settings = ResourceLoader::load(resource_path);
+    #endif
+
     return settings;
 }
 
@@ -113,20 +129,20 @@ FmodStaticPluginMethod::Type FmodStaticPluginMethod::get_type() const {
     return _type;
 }
 
-void FmodStaticPluginMethod::set_method_name(const String& p_method_name) {
-    _method_name = p_method_name;
+void FmodStaticPluginMethod::set_function_name(const String& p_function_name) {
+    _function_name = p_function_name;
 }
 
-const String& FmodStaticPluginMethod::get_method_name() const {
-    return _method_name;
+const String& FmodStaticPluginMethod::get_function_name() const {
+    return _function_name;
 }
 
 void FmodStaticPluginMethod::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_type", "type"), &FmodStaticPluginMethod::set_type);
     ClassDB::bind_method(D_METHOD("get_type"), &FmodStaticPluginMethod::get_type);
 
-    ClassDB::bind_method(D_METHOD("set_method_name", "method_name"), &FmodStaticPluginMethod::set_method_name);
-    ClassDB::bind_method(D_METHOD("get_method_name"), &FmodStaticPluginMethod::get_method_name);
+    ClassDB::bind_method(D_METHOD("set_function_name", "function_name"), &FmodStaticPluginMethod::set_function_name);
+    ClassDB::bind_method(D_METHOD("get_function_name"), &FmodStaticPluginMethod::get_function_name);
 
     ADD_PROPERTY(
             PropertyInfo(
@@ -144,13 +160,13 @@ void FmodStaticPluginMethod::_bind_methods() {
     ADD_PROPERTY(
             PropertyInfo(
                     Variant::STRING,
-                    "method_name",
+                    "function_name",
                     PROPERTY_HINT_NONE,
                     "",
                     PROPERTY_USAGE_DEFAULT
             ),
-            "set_method_name",
-            "get_method_name"
+            "set_function_name",
+            "get_function_name"
     );
 
     BIND_ENUM_CONSTANT(CODEC);

@@ -1,12 +1,20 @@
 #ifndef GODOTFMOD_FMOD_FILE_H
 #define GODOTFMOD_FMOD_FILE_H
 
+#include "fmod.hpp"
+
+#ifdef GDEXTENSION
 #include "classes/ref.hpp"
 #include "classes/ref_counted.hpp"
 #include "core/binder_common.hpp"
-#include "fmod.hpp"
+#else
+#include "core/object/ref_counted.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodSound;
 
     // Owns its FMOD sound, released with the last reference.
@@ -57,6 +65,9 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
-}// namespace godot
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_FILE_H

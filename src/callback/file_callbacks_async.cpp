@@ -5,7 +5,12 @@
 #include "file_callbacks.h"
 
 #include <cstring>
+
+#ifdef GDEXTENSION
 #include <variant/packed_byte_array.hpp>
+#else
+#include "core/variant/variant.h"
+#endif
 
 namespace Callbacks {
     GodotFileRunner* GodotFileRunner::get_singleton() {
@@ -67,13 +72,21 @@ namespace Callbacks {
 
                 // We get the Godot File object from the handle
                 GodotFileHandle* handle {reinterpret_cast<GodotFileHandle*>(current_request->handle)};
+                #ifdef GDEXTENSION
                 godot::Ref<godot::FileAccess> file {handle->file};
+                #else
+                Ref<FileAccess> file {handle->file};
+                #endif
 
                 // update the position of the cursor
                 file->seek(current_request->offset);
 
                 // We read and store the requested data in an array.
+                #ifdef GDEXTENSION
                 godot::PackedByteArray buffer {file->get_buffer(current_request->sizebytes)};
+                #else
+                PackedByteArray buffer {file->get_buffer(current_request->sizebytes)};
+                #endif
                 int size {static_cast<int>(buffer.size())};
                 const uint8_t* data {buffer.ptr()};
 

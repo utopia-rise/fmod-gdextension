@@ -1,9 +1,18 @@
 #ifndef GODOTFMOD_PERFORMANCE_DATA_H
 #define GODOTFMOD_PERFORMANCE_DATA_H
 
+#ifdef GDEXTENSION
 #include "classes/ref_counted.hpp"
+#else
+#include "core/object/ref_counted.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodPerformanceData : public RefCounted {
         GDCLASS(FmodPerformanceData, RefCounted);
 
@@ -42,6 +51,8 @@ namespace godot {
         static void _bind_methods();
     };
 
-}// namespace godot
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_PERFORMANCE_DATA_H

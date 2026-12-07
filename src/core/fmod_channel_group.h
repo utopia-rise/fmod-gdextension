@@ -1,11 +1,21 @@
 #ifndef GODOTFMOD_FMOD_CHANNEL_GROUP_H
 #define GODOTFMOD_FMOD_CHANNEL_GROUP_H
 
-#include "classes/ref.hpp"
-#include "classes/ref_counted.hpp"
 #include "fmod.hpp"
 
+#ifdef GDEXTENSION
+#include "classes/ref.hpp"
+#include "classes/ref_counted.hpp"
+#else
+#include "core/object/ref_counted.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodChannelGroup : public RefCounted {
         GDCLASS(FmodChannelGroup, RefCounted);
 
@@ -28,6 +38,9 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
-}// namespace godot
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_FMOD_CHANNEL_GROUP_H

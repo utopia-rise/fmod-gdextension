@@ -4,11 +4,17 @@
 #include "fmod_string_names.h"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
 #include <classes/engine.hpp>
 #include <classes/file_access.hpp>
 
 using namespace godot;
+#else
+#include "core/config/engine.h"
+#include "core/io/file_access.h"
+#endif
 
+#ifdef GDEXTENSION
 void FmodBankLoader::_enter_tree() {
     load_banks(banks);
 }
@@ -16,6 +22,20 @@ void FmodBankLoader::_enter_tree() {
 void FmodBankLoader::_exit_tree() {
     unload_banks(banks);
 }
+#else
+void FmodBankLoader::_notification(int p_what) {
+    switch (p_what) {
+        case NOTIFICATION_ENTER_TREE:
+            load_banks(banks);
+            break;
+        case NOTIFICATION_EXIT_TREE:
+            unload_banks(banks);
+            break;
+        default:
+            break;
+    }
+}
+#endif
 
 void FmodBankLoader::load_banks(Vector<Ref<FmodBank>>& p_banks) {
 #ifdef TOOLS_ENABLED
@@ -94,7 +114,12 @@ bool FmodBankLoader::_property_get_revert(const StringName& p_property, Variant&
     return true;
 }
 
+#ifdef GDEXTENSION
 void godot::FmodBankLoader::_bind_methods() {
+#else
+void FmodBankLoader::_bind_methods() {
+#endif
+
     ClassDB::bind_method(D_METHOD("set_bank_paths", "paths"), &FmodBankLoader::set_bank_paths);
     ClassDB::bind_method(D_METHOD("get_bank_paths"), &FmodBankLoader::get_bank_paths);
     ClassDB::bind_method(

@@ -6,13 +6,24 @@
 #include "fmod_editor_export_plugin.h"
 #include "studio/fmod_bank.h"
 
+#ifdef GDEXTENSION
 #include <classes/editor_plugin.hpp>
+#else
+#include "editor/plugins/editor_plugin.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodEditorPlugin : public EditorPlugin {
         GDCLASS(FmodEditorPlugin, EditorPlugin)
     public:
+        #ifdef GDEXTENSION
         void _ready() override;
+        #else
+        void _ready();
+        #endif
 
         FmodEditorPlugin() = default;
         ~FmodEditorPlugin() = default;
@@ -33,7 +44,10 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 }
+#endif
 
 #endif// GODOTFMOD_FMOD_EDITOR_PLUGIN_H
 

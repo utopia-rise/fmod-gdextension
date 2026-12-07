@@ -17,7 +17,7 @@ fmod_lib_dir = ARGUMENTS.pop("fmod_lib_dir", "libs/")
 if ARGUMENTS.get("platform") == "web":
     ARGUMENTS.setdefault("threads", "no")
 
-env = SConscript("godot-cpp/SConstruct", {"api_version": "4.6"})
+env = SConscript("godot-cpp/SConstruct", {"api_version": "4.8"})
 
 # Add those directory manually, so we can skip the godot_cpp directory when including headers in C++ files
 source_path = [
@@ -25,6 +25,7 @@ source_path = [
     os.path.join("godot-cpp", "gen", "include","godot_cpp")
 ]
 env.Append(CPPPATH=[env.Dir(d) for d in source_path])
+env.Append(CPPDEFINES=["GDEXTENSION"])
 
 env.Replace(fmod_lib_dir = fmod_lib_dir)
 
@@ -39,6 +40,7 @@ env.Replace(fmod_lib_dir = fmod_lib_dir)
 # tweak this if you want to use different folders, or more folders, to store your source code in.
 env.Append(CPPPATH=["src/"])
 sources = [
+    Glob('*.cpp'),
     Glob('src/*.cpp'),
     Glob('src/callback/*.cpp'),
     Glob('src/core/*.cpp'),

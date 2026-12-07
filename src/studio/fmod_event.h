@@ -1,13 +1,21 @@
 #ifndef GODOTFMOD_FMOD_EVENT_H
 #define GODOTFMOD_FMOD_EVENT_H
 
-#include "classes/ref_counted.hpp"
-#include "core/binder_common.hpp"
 #include "fmod_studio.hpp"
 #include "helpers/common.h"
 #include "core/fmod_channel_group.h"
 
+#ifdef GDEXTENSION
+#include "classes/ref_counted.hpp"
+#include "core/binder_common.hpp"
+#else
+#include "core/object/ref_counted.h"
+#endif
+
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     class FmodEvent : public RefCounted {
         FMODCLASS(FmodEvent, RefCounted, FMOD::Studio::EventInstance);
 
@@ -98,7 +106,10 @@ namespace godot {
     protected:
         static void _bind_methods();
     };
+
+#ifdef GDEXTENSION
 }// namespace godot
+#endif
 
 VARIANT_BITFIELD_CAST(FmodEvent::StudioEventCallbackType);
 VARIANT_ENUM_CAST(FmodEvent::StudioStopMode);

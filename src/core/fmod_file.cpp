@@ -4,7 +4,9 @@
 #include "fmod_server.h"
 #include "helpers/common.h"
 
+#ifdef GDEXTENSION
 using namespace godot;
+#endif
 
 void FmodFile::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create_instance"), &FmodFile::create_instance);

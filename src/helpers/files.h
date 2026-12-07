@@ -1,10 +1,18 @@
 #ifndef GODOTFMOD_FILES_H
 #define GODOTFMOD_FILES_H
 
+#ifdef GDEXTENSION
 #include <classes/dir_access.hpp>
 #include <variant/packed_string_array.hpp>
+#else
+#include "core/io/dir_access.h"
+#include "core/variant/variant.h"
+#endif
 
+#ifdef GDEXTENSION
 namespace godot {
+#endif
+
     static void list_files_in_folder(PackedStringArray& result, const String& folder, const String& extension = "",
                                      const PackedStringArray& excluded_folders = PackedStringArray()) {
         for (const String& excluded : excluded_folders) {
@@ -38,6 +46,9 @@ namespace godot {
         }
         folder_access->list_dir_end();
     }
-}
+
+#ifdef GDEXTENSION
+} // namespace godot
+#endif
 
 #endif// GODOTFMOD_FILES_H
