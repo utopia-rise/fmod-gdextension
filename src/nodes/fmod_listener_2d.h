@@ -28,7 +28,7 @@ namespace godot {
         #ifndef GDEXTENSION
         void _notification(int p_what);
         #endif
-        
+
         static void _bind_methods();
     };
 
