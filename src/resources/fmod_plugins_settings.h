@@ -28,12 +28,12 @@ namespace godot {
         void set_type(Type p_type);
         Type get_type() const;
 
-        void set_method_name(const String& p_method_name);
-        const String& get_method_name() const;
+        void set_function_name(const String& p_function_name);
+        const String& get_function_name() const;
 
     private:
         Type _type = Type::CODEC;
-        String _method_name;
+        String _function_name;
 
     protected:
         static void _bind_methods();

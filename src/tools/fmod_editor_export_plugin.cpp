@@ -129,7 +129,7 @@ extern "C" __attribute__((visibility("default"))) __attribute__((used)) uint32_t
         int64_t method_count = plugin_methods.size();
         for (int i = 0; i < method_count; ++i) {
             const Ref<FmodStaticPluginMethod>& plugin_method = plugin_methods[i];
-            const String& method_name = plugin_method->get_method_name();
+            const String& method_name = plugin_method->get_function_name();
             switch (plugin_method->get_type()) {
                 case FmodStaticPluginMethod::CODEC:
                     cpp_code_external_plugin_declaration +=
