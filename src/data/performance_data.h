@@ -5,6 +5,8 @@
 #include "classes/ref_counted.hpp"
 #else
 #include "core/object/ref_counted.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
 #endif
 
 #ifdef GDEXTENSION

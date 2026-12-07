@@ -18,8 +18,12 @@ namespace godot {
         GDCLASS(FmodBankLoader, Node)
 
     public:
+        #ifdef GDEXTENSION
         virtual void _enter_tree() override;
         virtual void _exit_tree() override;
+        #else
+        void _notification(int p_what);
+        #endif
 
         void set_bank_paths(const Array& p_paths);
         const Array& get_bank_paths() const;

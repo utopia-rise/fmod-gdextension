@@ -17,6 +17,7 @@ using namespace godot;
 #include "core/config/project_settings.h"
 #include "core/object/object.h"
 #include "core/variant/typed_array.h"
+#include "core/object/callable_mp.h"
 #endif
 
 static String get_setting_path(const char* p_option) {
@@ -61,11 +62,28 @@ void FmodEditorPlugin::_ready() {
     // some.
     int order = project_settings->get_order(auto_initialize);
     Dictionary properties;
+
+    #ifdef GDEXTENSION
     TypedArray<Dictionary> property_list = defaults->get_property_list();
+
     for (int i = 0; i < property_list.size(); ++i) {
         Dictionary property = property_list[i];
         properties[property["name"]] = property;
     }
+    #else
+    List<PropertyInfo> property_list;
+    defaults->get_property_list(&property_list);
+
+    for (const PropertyInfo &E : property_list) {
+        Dictionary property;
+        property["name"] = E.name;
+        property["type"] = E.type;
+        property["hint"] = E.hint;
+        property["hint_string"] = E.hint_string;
+        properties[E.name] = property;
+    }
+    #endif
+
     for (const FmodProjectSetting& setting : FmodSettings::PROJECT_SETTINGS) {
         String path = get_setting_path(setting.path);
         Dictionary property = properties[setting.property];
@@ -121,18 +139,29 @@ void FmodEditorPlugin::add_setting(
     const String& p_hint_string,
     bool p_basic
 ) {
+    if (!ProjectSettings::get_singleton()->has_setting(p_name))
+    {
+        ProjectSettings::get_singleton()->set_setting(p_name, p_default_value);
+    }
+
+    #ifdef GDEXTENSION
     Dictionary setting;
     setting["name"] = p_name;
     setting["type"] = p_type;
     setting["hint"] = p_hint;
     setting["hint_string"] = p_hint_string;
 
-    if (!ProjectSettings::get_singleton()->has_setting(p_name))
-    {
-        ProjectSettings::get_singleton()->set_setting(p_name, p_default_value);
-    }
-
     ProjectSettings::get_singleton()->add_property_info(setting);
+    #else
+    PropertyInfo pinfo;
+    pinfo.name = p_name;
+    pinfo.type = p_type;
+    pinfo.hint = p_hint;
+    pinfo.hint_string = p_hint_string;
+
+    ProjectSettings::get_singleton()->set_custom_property_info(pinfo);
+    #endif
+
     ProjectSettings::get_singleton()->set_as_basic(p_name, p_basic);
     ProjectSettings::get_singleton()->set_initial_value(p_name, p_default_value);
 }

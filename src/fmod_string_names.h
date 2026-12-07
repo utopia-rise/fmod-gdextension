@@ -9,7 +9,7 @@ using namespace godot;
 #else
 #include "core/variant/variant.h"
 #include "core/string/string_name.h"
-#include "modules/register_modules_types.h"
+#include "modules/register_module_types.h"
 #endif
 
 class FmodStringNames {

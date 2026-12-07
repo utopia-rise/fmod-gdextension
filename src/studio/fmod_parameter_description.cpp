@@ -4,6 +4,8 @@
 
 #ifdef GDEXTENSION
 using namespace godot;
+#else
+#include "core/object/class_db.h"
 #endif
 
 const String& FmodParameterDescription::get_name() const {

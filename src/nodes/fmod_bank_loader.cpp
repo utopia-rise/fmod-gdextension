@@ -14,6 +14,7 @@ using namespace godot;
 #include "core/io/file_access.h"
 #endif
 
+#ifdef GDEXTENSION
 void FmodBankLoader::_enter_tree() {
     load_banks(banks);
 }
@@ -21,6 +22,20 @@ void FmodBankLoader::_enter_tree() {
 void FmodBankLoader::_exit_tree() {
     unload_banks(banks);
 }
+#else
+void FmodBankLoader::_notification(int p_what) {
+    switch (p_what) {
+        case NOTIFICATION_ENTER_TREE:
+            load_banks(banks);
+            break;
+        case NOTIFICATION_EXIT_TREE:
+            unload_banks(banks);
+            break;
+        default:
+            break;
+    }
+}
+#endif
 
 void FmodBankLoader::load_banks(Vector<Ref<FmodBank>>& p_banks) {
 #ifdef TOOLS_ENABLED

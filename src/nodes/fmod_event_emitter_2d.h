@@ -26,10 +26,13 @@ namespace godot {
         FmodEventEmitter2D() = default;
         ~FmodEventEmitter2D() override = default;
 
-        virtual void _ready() override;
-        virtual  void _process(double delta) override;
         void _notification(int p_what);
+
+        #ifdef GDEXTENSION
+        virtual void _ready() override;
+        virtual void _process(double delta) override;
         virtual void _exit_tree() override;
+        #endif
 
     protected:
         static void _bind_methods();

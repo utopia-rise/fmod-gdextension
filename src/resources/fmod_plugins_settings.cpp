@@ -12,6 +12,7 @@ using namespace godot;
 #else
 #include "core/config/project_settings.h"
 #include "core/io/resource_loader.h"
+#include "core/object/class_db.h"
 #endif
 
 void FmodPluginsSettings::set_plugins_base_path(const String& p_base_path) {
@@ -43,7 +44,12 @@ Ref<FmodPluginsSettings> FmodPluginsSettings::get_from_project_settings() {
         return settings;
     }
 
+    #ifdef GDEXTENSION
     if (!ResourceLoader::get_singleton()->exists(resource_path)) {
+    #else
+    if (!ResourceLoader::exists(resource_path)) {
+    #endif
+
         GODOT_LOG_WARNING(vformat("Cannot find FmodPluginsSettings at %s", resource_path));
 
         Ref<FmodPluginsSettings> settings;
@@ -51,7 +57,12 @@ Ref<FmodPluginsSettings> FmodPluginsSettings::get_from_project_settings() {
         return settings;
     }
 
+    #ifdef GDEXTENSION
     Ref<FmodPluginsSettings> settings = ResourceLoader::get_singleton()->load(resource_path);
+    #else
+    Ref<FmodPluginsSettings> settings = ResourceLoader::load(resource_path);
+    #endif
+
     return settings;
 }
 

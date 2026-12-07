@@ -19,7 +19,11 @@ namespace godot {
     class FmodEditorPlugin : public EditorPlugin {
         GDCLASS(FmodEditorPlugin, EditorPlugin)
     public:
+        #ifdef GDEXTENSION
         void _ready() override;
+        #else
+        void _ready();
+        #endif
 
         FmodEditorPlugin() = default;
         ~FmodEditorPlugin() = default;

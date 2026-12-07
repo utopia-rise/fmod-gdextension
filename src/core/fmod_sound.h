@@ -13,6 +13,8 @@
 #include "core/object/ref_counted.h"
 #include "core/math/vector2.h"
 #include "core/math/vector3.h"
+#include "core/object/class_db.h"
+#include "core/variant/binder_common.h"
 #endif
 
 #ifdef GDEXTENSION

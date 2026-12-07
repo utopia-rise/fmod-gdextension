@@ -19,11 +19,15 @@ namespace godot {
         GDCLASS(FmodListener3D, Node3D)
 
     public:
+        #ifdef GDEXTENSION
         virtual void _ready() override;
         virtual void _exit_tree() override;
+        #endif
 
     protected:
-
+        #ifndef GDEXTENSION
+        void _notification(int p_what);
+        #endif
         static void _bind_methods();
     };
 

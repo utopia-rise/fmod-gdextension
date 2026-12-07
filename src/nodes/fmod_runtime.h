@@ -19,10 +19,17 @@ namespace godot {
     public:
         FmodRuntime();
 
+        #ifdef GDEXTENSION
         void _enter_tree() override;
         void _exit_tree() override;
         void _ready() override;
         void _process(double p_delta) override;
+        #else
+        void _enter_tree();
+        void _exit_tree();
+        void _ready();
+        void _process(double p_delta);
+        #endif
         void _notification(int p_what);
 
     private:

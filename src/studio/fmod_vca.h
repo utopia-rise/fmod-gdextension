@@ -7,6 +7,7 @@
 #ifdef GDEXTENSION
 #include "classes/ref_counted.hpp"
 #else
+#include "core/object/class_db.h"
 #endif
 
 #ifdef GDEXTENSION

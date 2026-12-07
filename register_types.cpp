@@ -101,7 +101,11 @@ void initialize_fmod_module(ModuleInitializationLevel p_level) {
         // Server
         ClassDB::register_abstract_class<FmodServer>();
         fmod_singleton = memnew(FmodServer);
+        #ifdef GDEXTENSION
         Engine::get_singleton()->register_singleton("FmodServer", FmodServer::get_singleton());
+        #else
+        Engine::get_singleton()->add_singleton(Engine::Singleton("FmodServer", FmodServer::get_singleton()));
+        #endif
         initialize_fmod();
     }
 #ifdef TOOLS_ENABLED
@@ -124,11 +128,16 @@ void uninitialize_fmod_module(ModuleInitializationLevel p_level) {
         fmod_singleton->shutdown();
         FmodSettings::free_project_settings();
 
+        #ifdef GDEXTENSION
         Engine::get_singleton()->unregister_singleton("FmodServer");
+        #else
+        Engine::get_singleton()->remove_singleton("FmodServer");
+        #endif
         memdelete(fmod_singleton);
     }
 }
 
+#ifdef GDEXTENSION
 extern "C" {
 
 // Initialization.
@@ -143,4 +152,6 @@ fmod_library_init(GDExtensionInterfaceGetProcAddress p_get_proc_address, GDExten
 
     return init_obj.init();
 }
+
 }
+#endif

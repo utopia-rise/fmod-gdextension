@@ -37,6 +37,7 @@ using namespace godot;
 #include "core/io/dir_access.h"
 #include "core/config/engine.h"
 #include "core/os/os.h"
+#include "core/object/callable_mp.h"
 #endif
 
 FmodServer* FmodServer::singleton = nullptr;
@@ -455,7 +456,11 @@ String FmodServer::get_godot_audio_bus() const {
 }
 
 void FmodServer::add_runtime_to_scene_tree() {
+    #ifdef GDEXTENSION
     SceneTree* tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
+    #else
+    SceneTree* tree = Object::cast_to<SceneTree>(OS::get_singleton()->get_main_loop());
+    #endif
     if (!isInitialized || !tree || ObjectDB::get_instance(runtime)) { return; }
 
     FmodRuntime* runtime_node = memnew(FmodRuntime);
@@ -632,10 +637,17 @@ Ref<FmodBank> FmodServer::load_bank(const String& pathToBank, BitField<FmodBank:
     if (cache->has_bank(pathToBank)) { return cache->get_bank(pathToBank); }// bank is already loaded
 
 #ifdef DEBUG_ENABLED
+    #ifdef GDEXTENSION
     if (!FileAccess::file_exists(pathToBank)) {
         GODOT_LOG_ERROR(vformat("Cannot load bank at %s", pathToBank))
         return {};
     }
+    #else
+    if (!FileAccess::exists(pathToBank)) {
+        GODOT_LOG_ERROR(vformat("Cannot load bank at %s", pathToBank))
+        return {};
+    }
+    #endif
 #endif
 
     return cache->add_bank(pathToBank, fmod_enum_cast<FMOD_STUDIO_LOAD_BANK_FLAGS>(flags));
@@ -643,10 +655,17 @@ Ref<FmodBank> FmodServer::load_bank(const String& pathToBank, BitField<FmodBank:
 
 void FmodServer::unload_bank(const String& pathToBank) {
 #ifdef DEBUG_ENABLED
+    #ifdef GDEXTENSION
     if (!FileAccess::file_exists(pathToBank)) {
         GODOT_LOG_ERROR(vformat("Cannot unload bank at %s", pathToBank))
         return;
     }
+    #else
+    if (!FileAccess::exists(pathToBank)) {
+        GODOT_LOG_ERROR(vformat("Cannot unload bank at %s", pathToBank))
+        return;
+    }
+    #endif
 #endif
 
     cache->remove_bank(pathToBank);
