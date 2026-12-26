@@ -94,6 +94,19 @@ FmodServer.get_dsp_buffer_length()
 FmodServer.get_dsp_num_buffers()
 ```
 
+## Measuring the output level
+
+`FmodServer.get_master_peak_db()` and `FmodServer.get_master_rms_db()` return the peak and RMS levels of FMOD's master
+output in dBFS. `-INF` means silence, `0` is full scale and values above `0` mean clipping:
+
+```gdscript
+func _process(_delta):
+	var peak := FmodServer.get_master_peak_db()
+	meter.value = clampf((peak + 60.0) / 60.0, 0.0, 1.0)
+```
+
+Metering is enabled on the master channel group the first time either method is called.
+
 ## Profiling & querying performance data
 
 `get_performance_data` returns an object which contains current performance stats for CPU, Memory and File Streaming usage of both FMOD Studio and the Core System.

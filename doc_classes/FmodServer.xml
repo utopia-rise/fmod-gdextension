@@ -282,6 +282,18 @@
 				Returns the weight of the listener at [param index], between 0 and 1.
 			</description>
 		</method>
+		<method name="get_master_peak_db">
+			<return type="float" />
+			<description>
+				Returns the peak level of FMOD's master output, in dBFS, or [code]-INF[/code] when the output is silent. 0 dBFS is full scale; values above 0 mean clipping. Metering is enabled on the master channel group the first time this method or [method get_master_rms_db] is called. The level is measured before the mix reaches a Godot audio bus, if [member FmodSettings.output_routing] routes it there.
+			</description>
+		</method>
+		<method name="get_master_rms_db">
+			<return type="float" />
+			<description>
+				Returns the RMS level of FMOD's master output, in dBFS, or [code]-INF[/code] when the output is silent. 0 dBFS is full scale; values above 0 mean clipping. Metering is enabled on the master channel group the first time this method or [method get_master_peak_db] is called. The level is measured before the mix reaches a Godot audio bus, if [member FmodSettings.output_routing] routes it there.
+			</description>
+		</method>
 		<method name="get_object_attached_to_listener">
 			<return type="Object" />
 			<param index="0" name="index" type="int" />

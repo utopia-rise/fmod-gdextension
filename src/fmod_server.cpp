@@ -19,7 +19,9 @@
 #include <classes/project_settings.hpp>
 #include <classes/scene_tree.hpp>
 #include <classes/window.hpp>
+#include <cmath>
 #include <core/object.hpp>
+#include <limits>
 
 #ifdef WEB_ENABLED
 #include <emscripten.h>
@@ -70,6 +72,8 @@ void FmodServer::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_driver"), &FmodServer::get_driver);
     ClassDB::bind_method(D_METHOD("set_driver", "id"), &FmodServer::set_driver);
     ClassDB::bind_method(D_METHOD("get_performance_data"), &FmodServer::get_performance_data);
+    ClassDB::bind_method(D_METHOD("get_master_peak_db"), &FmodServer::get_master_peak_db);
+    ClassDB::bind_method(D_METHOD("get_master_rms_db"), &FmodServer::get_master_rms_db);
 
     // GLOBAL PARAMETERS
     ClassDB::bind_method(D_METHOD("set_global_parameter_by_name", "parameter_name", "value"), &FmodServer::set_global_parameter_by_name);
@@ -429,6 +433,7 @@ void FmodServer::shutdown() {
     ERROR_CHECK(system->release());
     system = nullptr;
     coreSystem = nullptr;
+    masterMeterDsp = nullptr;
     delete cache;
     cache = nullptr;
     GODOT_LOG_INFO("FMOD Sound System: System released")
@@ -1081,6 +1086,61 @@ void FmodServer::_update_performance_data() {
 
 Ref<FmodPerformanceData> FmodServer::get_performance_data() {
     return performanceData;
+}
+
+bool FmodServer::ensure_master_meter() {
+    if (masterMeterDsp != nullptr) { return true; }
+    if (!isInitialized || coreSystem == nullptr) { return false; }
+    FMOD::ChannelGroup* master = nullptr;
+    if (!ERROR_CHECK_WITH_REASON(coreSystem->getMasterChannelGroup(&master), "Cannot get the master channel group")
+        || master == nullptr) {
+        return false;
+    }
+    FMOD::DSP* dsp = nullptr;
+    if (!ERROR_CHECK_WITH_REASON(master->getDSP(0, &dsp), "Cannot get the DSP of the master channel group")
+        || dsp == nullptr) {
+        return false;
+    }
+    if (!ERROR_CHECK_WITH_REASON(
+            dsp->setMeteringEnabled(true, true),
+            "Cannot enable metering on the master channel group"
+        )) {
+        return false;
+    }
+    masterMeterDsp = dsp;
+    return true;
+}
+
+float FmodServer::master_level_db(bool rms) {
+    if (!ensure_master_meter()) { return -std::numeric_limits<float>::infinity(); }
+    FMOD_DSP_METERING_INFO info = {};
+    if (!ERROR_CHECK_WITH_REASON(
+            masterMeterDsp->getMeteringInfo(nullptr, &info),
+            "Cannot read the master channel group metering"
+        )
+        || info.numsamples <= 0) {
+        return -std::numeric_limits<float>::infinity();
+    }
+    int channels = info.numchannels;
+    if (channels < 1) {
+        channels = 1;
+    } else if (channels > 32) {
+        channels = 32;
+    }
+    float level = 0.0f;
+    for (int i = 0; i < channels; i++) {
+        float channel_level = rms ? info.rmslevel[i] : info.peaklevel[i];
+        if (channel_level > level) { level = channel_level; }
+    }
+    return level > 1e-9f ? 20.0f * std::log10(level) : -std::numeric_limits<float>::infinity();
+}
+
+float FmodServer::get_master_peak_db() {
+    return master_level_db(false);
+}
+
+float FmodServer::get_master_rms_db() {
+    return master_level_db(true);
 }
 
 void FmodServer::set_global_parameter_by_name(const String& parameter_name, float value) {
