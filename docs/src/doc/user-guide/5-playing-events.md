@@ -208,6 +208,20 @@ func change_color(_dict: Dictionary, type: int):
 In this script we create an `FmodEvent` and set a callback on it. Each time the event emits the callback we change the 
 node's color.  
 
+### Velocity and Doppler
+
+An event instance uses the Doppler effect when it has a velocity. FMOD does not move the instance by its velocity:
+update its transform yourself as it moves, like for a sound file:
+
+```gdscript
+event.transform_3d = Transform3D(Basis(), position)
+event.velocity_3d = velocity
+```
+
+Use `velocity_2d` with `transform_2d` in a 2D scene. Velocities use the same units as the transforms: meters per second
+in 3D, pixels per second in 2D, with the 2D and 3D distance factor settings converting them. The velocity is kept when
+the transform or node attributes are updated.
+
 ### Programmers callback
 
 In order to play a programmer callback you must load the bank with audio table concerned by the programmer callback.  

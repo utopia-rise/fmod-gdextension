@@ -23,7 +23,7 @@
 "B.1.3" = { status = "done" }
 "B.1.4" = { status = "done" }
 "B.1.5" = { status = "done" }
-"B.2" = { hash = "374789eaac59" }
+"B.2" = { hash = "7ef6e3978ad3" }
 "B.2.1" = { status = "done" }
 "B.2.2" = { status = "partial", note = "breaks B.2.R2: calls on a released or invalid instance fail silently instead of reporting an error" }
 "B.2.3" = { status = "done" }
@@ -31,6 +31,7 @@
 "B.2.5" = { status = "done" }
 "B.2.6" = { status = "done" }
 "B.2.7" = { status = "done" }
+"B.2.8" = { status = "done" }
 "B.3" = { hash = "fc033aaa44ff" }
 "B.3.1" = { status = "done" }
 "B.3.2" = { status = "done" }
