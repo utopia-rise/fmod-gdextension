@@ -134,6 +134,7 @@ namespace godot {
         Vector<Ref<FmodEvent>> runningEvents;
 
         Ref<FmodPerformanceData> performanceData;
+        FMOD::DSP* masterMeterDsp = nullptr;
 
         // Direct call from fmod thread cannot be made as we cannot interact with scene tree from another thread (thread
         // guard).
@@ -150,6 +151,8 @@ namespace godot {
         static bool _is_usable(const Ref<FmodEventDescription>& desc);
 
         void _update_performance_data();
+        bool ensure_master_meter();
+        float master_level_db(bool rms);
 
     public:
         FmodServer();
@@ -200,6 +203,8 @@ namespace godot {
         int get_driver();
         void set_driver(int id);
         Ref<FmodPerformanceData> get_performance_data();
+        float get_master_peak_db();
+        float get_master_rms_db();
 
         // GLOBAL PARAMETERS
         void set_global_parameter_by_name(const String& parameter_name, float value);
