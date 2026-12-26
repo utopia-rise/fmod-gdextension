@@ -15,6 +15,8 @@ namespace godot {
         String programmers_callback_sound_key;
         uint32_t callback_mask;
 
+        FMOD_3D_ATTRIBUTES get_attributes() const;
+
     public:
         enum StudioStopMode {
             ALLOWFADEOUT = FMOD_STUDIO_STOP_ALLOWFADEOUT,
@@ -88,6 +90,10 @@ namespace godot {
         Transform2D get_transform_2d() const;
         void set_transform_2d(const Transform2D& transform) const;
         void set_transform_3d(const Transform3D& transform) const;
+        Vector3 get_velocity_3d() const;
+        Vector2 get_velocity_2d() const;
+        void set_velocity_3d(const Vector3& velocity) const;
+        void set_velocity_2d(const Vector2& velocity) const;
         void set_node_attributes(Node* node) const;
         void set_callback(const Callable& callback, BitField<StudioEventCallbackType> p_callback_mask);
         const Callable& get_callback() const;

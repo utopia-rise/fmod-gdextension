@@ -36,6 +36,10 @@ void FmodEvent::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_transform_2d"), &FmodEvent::get_transform_2d);
     ClassDB::bind_method(D_METHOD("set_transform_3d", "transform"), &FmodEvent::set_transform_3d);
     ClassDB::bind_method(D_METHOD("get_transform_3d"), &FmodEvent::get_transform_3d);
+    ClassDB::bind_method(D_METHOD("set_velocity_3d", "velocity"), &FmodEvent::set_velocity_3d);
+    ClassDB::bind_method(D_METHOD("get_velocity_3d"), &FmodEvent::get_velocity_3d);
+    ClassDB::bind_method(D_METHOD("set_velocity_2d", "velocity"), &FmodEvent::set_velocity_2d);
+    ClassDB::bind_method(D_METHOD("get_velocity_2d"), &FmodEvent::get_velocity_2d);
     ClassDB::bind_method(D_METHOD("set_node_attributes", "node"), &FmodEvent::set_node_attributes);
     ClassDB::bind_method(D_METHOD("set_callback", "callback", "callback_mask"), &FmodEvent::set_callback);
     ClassDB::bind_method(D_METHOD("set_programmer_callback", "sound_key"), &FmodEvent::set_programmer_callback);
@@ -58,6 +62,16 @@ void FmodEvent::_bind_methods() {
         PropertyInfo(Variant::TRANSFORM3D, "transform_3d", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE),
         "set_transform_3d",
         "get_transform_3d"
+    );
+    ADD_PROPERTY(
+        PropertyInfo(Variant::VECTOR3, "velocity_3d", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE),
+        "set_velocity_3d",
+        "get_velocity_3d"
+    );
+    ADD_PROPERTY(
+        PropertyInfo(Variant::VECTOR2, "velocity_2d", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_NONE),
+        "set_velocity_2d",
+        "get_velocity_2d"
     );
 
     BIND_ENUM_CONSTANT(ALLOWFADEOUT);
@@ -239,8 +253,15 @@ uint32_t FmodEvent::get_listener_mask() const {
     return mask;
 }
 
+FMOD_3D_ATTRIBUTES FmodEvent::get_attributes() const {
+    FMOD_3D_ATTRIBUTES attributes = {};
+    ERROR_CHECK(_wrapped->get3DAttributes(&attributes));
+    return attributes;
+}
+
 void FmodEvent::set_transform_2d(const Transform2D& transform) const {
     FMOD_3D_ATTRIBUTES attr = FmodSpatial::attributes_to_fmod_2d(transform);
+    attr.velocity = get_attributes().velocity;
     ERROR_CHECK(_wrapped->set3DAttributes(&attr));
 }
 
@@ -254,6 +275,7 @@ Transform2D FmodEvent::get_transform_2d() const {
 
 void FmodEvent::set_transform_3d(const Transform3D& transform) const {
     FMOD_3D_ATTRIBUTES attr = FmodSpatial::attributes_to_fmod_3d(transform);
+    attr.velocity = get_attributes().velocity;
     ERROR_CHECK(_wrapped->set3DAttributes(&attr));
 }
 
@@ -265,15 +287,37 @@ Transform3D FmodEvent::get_transform_3d() const {
     return transform;
 }
 
+Vector3 FmodEvent::get_velocity_3d() const {
+    return FmodSpatial::vector_to_godot_3d(get_attributes().velocity);
+}
+
+Vector2 FmodEvent::get_velocity_2d() const {
+    return FmodSpatial::vector_to_godot_2d(get_attributes().velocity);
+}
+
+void FmodEvent::set_velocity_3d(const Vector3& velocity) const {
+    FMOD_3D_ATTRIBUTES attr = get_attributes();
+    attr.velocity = FmodSpatial::vector_to_fmod_3d(velocity);
+    ERROR_CHECK(_wrapped->set3DAttributes(&attr));
+}
+
+void FmodEvent::set_velocity_2d(const Vector2& velocity) const {
+    FMOD_3D_ATTRIBUTES attr = get_attributes();
+    attr.velocity = FmodSpatial::vector_to_fmod_2d(velocity);
+    ERROR_CHECK(_wrapped->set3DAttributes(&attr));
+}
+
 void FmodEvent::set_node_attributes(Node* node) const {
     if (node->is_inside_tree()) {
         if (auto* ci {Node::cast_to<CanvasItem>(node)}) {
             FMOD_3D_ATTRIBUTES attr = FmodSpatial::attributes_to_fmod_2d(ci->get_global_transform());
+            attr.velocity = get_attributes().velocity;
             ERROR_CHECK(_wrapped->set3DAttributes(&attr));
             return;
         }
         if (auto* s {Node::cast_to<Node3D>(node)}) {
             FMOD_3D_ATTRIBUTES attr = FmodSpatial::attributes_to_fmod_3d(s->get_global_transform());
+            attr.velocity = get_attributes().velocity;
             ERROR_CHECK(_wrapped->set3DAttributes(&attr));
             return;
         }

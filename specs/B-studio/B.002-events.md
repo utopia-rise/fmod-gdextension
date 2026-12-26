@@ -14,6 +14,7 @@ Fire-and-forget events are B.3, parameters are B.4, callbacks are B.6, and the n
 - **B.2.5**: Game code triggers an event instance's sustain point cue (key off).
 - **B.2.6**: Game code inspects an event's description: length, 3D or one-shot or snapshot or stream nature, distances, sound size, parameters, user properties and live instances.
 - **B.2.7**: Game code loads and unloads an event's sample data ahead of playing it.
+- **B.2.8**: Game code sets and reads an event instance's velocity in 3D or in 2D, so that FMOD applies the Doppler effect to it.
 
 ## Rules
 - **B.2.R1**: An event is identified by the same path or GUID as in FMOD Studio.

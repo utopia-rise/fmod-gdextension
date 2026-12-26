@@ -192,6 +192,12 @@
 		<member name="transform_3d" type="Transform3D" setter="set_transform_3d" getter="get_transform_3d">
 			The 3D spatial attributes (position, rotation, and scale) of the event.
 		</member>
+		<member name="velocity_2d" type="Vector2" setter="set_velocity_2d" getter="get_velocity_2d">
+			The velocity of the event in 2D, in pixels per second, with the 2D mapping of [member transform_2d]. It is used for the Doppler effect; FMOD does not move the event by it.
+		</member>
+		<member name="velocity_3d" type="Vector3" setter="set_velocity_3d" getter="get_velocity_3d">
+			The velocity of the event in 3D, in position units per second, used for the Doppler effect. FMOD does not move the event by it: update [member transform_3d] yourself. Changing the transform keeps the velocity.
+		</member>
 		<member name="volume" type="float" setter="set_volume" getter="get_volume">
 			The volume multiplier of the event. 1.0 is normal volume.
 		</member>

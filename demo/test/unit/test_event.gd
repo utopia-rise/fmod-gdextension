@@ -52,6 +52,30 @@ func test_assert_timeline_position():
 	await await_millis(2000)
 	assert_int(fmodEvent.position).is_equal(10)
 
+func test_assert_set_velocity():
+	fmodEvent.transform_3d = Transform3D(Basis(), Vector3(1, 2, 3))
+	fmodEvent.velocity_3d = Vector3(1, 2, 3)
+	assert_vector(fmodEvent.velocity_3d).is_equal_approx(Vector3(1, 2, 3), Vector3(0.001, 0.001, 0.001))
+	fmodEvent.velocity_2d = Vector2(4, 5)
+	assert_vector(fmodEvent.velocity_2d).is_equal_approx(Vector2(4, 5), Vector2(0.001, 0.001))
+
+func test_assert_transform_keeps_velocity():
+	fmodEvent.velocity_3d = Vector3(1, 2, 3)
+	fmodEvent.transform_3d = Transform3D(Basis(), Vector3(4, 5, 6))
+	assert_vector(fmodEvent.velocity_3d).is_equal_approx(Vector3(1, 2, 3), Vector3(0.001, 0.001, 0.001))
+	assert_vector(fmodEvent.transform_3d.origin).is_equal_approx(Vector3(4, 5, 6), Vector3(0.001, 0.001, 0.001))
+	fmodEvent.velocity_2d = Vector2(7, 8)
+	fmodEvent.transform_2d = Transform2D(0, Vector2(9, 10))
+	assert_vector(fmodEvent.velocity_2d).is_equal_approx(Vector2(7, 8), Vector2(0.001, 0.001))
+
+func test_assert_velocity_uses_distance_factors():
+	FmodServer.set_distance_factors(10.0, 2.0)
+	fmodEvent.velocity_3d = Vector3(2, 0, 0)
+	fmodEvent.velocity_2d = Vector2(10, 0)
+	assert_vector(fmodEvent.velocity_2d).is_equal_approx(Vector2(10, 0), Vector2(0.001, 0.001))
+	assert_vector(fmodEvent.velocity_3d).is_equal_approx(Vector3(-2, 0, 0), Vector3(0.001, 0.001, 0.001))
+	FmodServer.set_distance_factors(64.0, 1.0)
+
 func test_assert_event_reverb():
 	fmodEvent.set_reverb_level(0, 1.5)
 	assert_float(fmodEvent.get_reverb_level(0)).is_equal(1.5)
